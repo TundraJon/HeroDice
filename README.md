@@ -23,6 +23,7 @@ For later consideration. Not ready to build.
 | 13 | Skull and shield totals | Shown under each side |
 | 15 | Remove sound on app load | Clear All keeps its sound |
 | 16 | Clean up unused dice PNGs | Delete the 43 unused files in images/dice/ (all `*_move_*` files and the non-blank `*_combat_*` faces) when ready. Kept for now as color reference for the code-drawn dice. Keep the five `*_combat_blank.png` files, which the page still uses. Also consider renaming those five dice background files to something clearer (the code references them in `show_combat` and the HTML `src` attributes, so a rename means updating both). *(Added by Claude. Change before authorizing if wanted.)* |
+| 17 | Decelerating roll timing | Dice currently flip through a fixed face sequence at a flat 100ms (combat) or 75ms (move) per step, and every die starts and lands together. Proposed: one shared roll-animation helper used by all three `resolveDie*` functions, with delays that grow each step (about 50, 70, 100, 150, 230ms), a small random stagger per die so they land one after another, and shuffled flicker faces. Keep the `animid` cancel guard. Possible add-ons, each needing separate approval: tumble/hop/squash CSS motion, vibrate on landing (see #11), a clack sound per face change. Risk: total roll gets a bit longer (about 600-700ms), which may feel slow with six dice. *(Added by Claude. Change before authorizing if wanted.)* |
 
 ## Build Queue
 
