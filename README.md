@@ -22,7 +22,7 @@ For later consideration. Not ready to build.
 | 12 | Gray out unused dice | |
 | 13 | Skull and shield totals | Shown under each side |
 | 15 | Remove sound on app load | Clear All keeps its sound |
-| 16 | Clean up unused dice PNGs | Delete the 43 unused files in images/dice/ (all `*_move_*` files and the non-blank `*_combat_*` faces) when ready. Kept for now as color reference for the code-drawn dice. Keep the five `*_combat_blank.png` files, which the page still uses. *(Added by Claude. Change before authorizing if wanted.)* |
+| 16 | Clean up unused dice PNGs | Delete the 43 unused files in images/dice/ (all `*_move_*` files and the non-blank `*_combat_*` faces) when ready. Kept for now as color reference for the code-drawn dice. Keep the five `*_combat_blank.png` files, which the page still uses. Also consider renaming those five dice background files to something clearer (the code references them in `show_combat` and the HTML `src` attributes, so a rename means updating both). *(Added by Claude. Change before authorizing if wanted.)* |
 
 ## Build Queue
 
