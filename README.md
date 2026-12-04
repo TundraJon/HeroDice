@@ -16,7 +16,7 @@ For later consideration. Not ready to build.
 | 6 | Roll history | |
 | 7 | Mute button | Uses the existing sound setting |
 | 8 | Dungeon Master sound effects | Idea from LHN's HeroQuest dice roller |
-| 9 | Installable PWA version | Idea from LHN's HeroQuest dice roller |
+| 9 | Installable PWA version | Idea from LHN's HeroQuest dice roller. Goal: installable on Android and iOS. Phase 1, PWA: add a web app manifest, icons, and a service worker (gives true offline). Android shows an Install prompt; iOS has no prompt, so users tap Share > Add to Home Screen in Safari (consider a small one-time hint for iOS users). Free. Phase 2, Google Play: wrap with TWA or Capacitor for a Play Store listing ($25 one-time developer fee). Phase 3, Apple App Store (optional, later): Capacitor, needs a Mac with Xcode, a $99/year Apple developer account, and review; Apple may reject a plain website wrapper, so it would need some native-feeling extras. Watch out: iOS can clear PWA storage after about 7 days of non-use, so #10 (Remember settings) needs a graceful fallback. Recommended order: Phase 1, then Phase 2. *(Added by Claude. Change before authorizing if wanted.)* |
 | 10 | Remember settings | Keep dice counts and styles between sessions |
 | 11 | Vibrate on roll | |
 | 12 | Gray out unused dice | |
