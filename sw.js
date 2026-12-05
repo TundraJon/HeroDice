@@ -22,8 +22,33 @@ const NETWORK_DOWN_URL = new URL('network-down-until', self.registration.scope).
 const TIMEOUT = Symbol('timeout');
 const FAILED = Symbol('failed');
 
-self.addEventListener('install', () => {
+// Sounds are only requested when first played, so without this a sound that
+// was never played online is silent offline. Saving them at install time (not
+// on first launch) also covers phones that already have the app: a changed
+// sw.js installs on their next visit, no tap needed. About 180 KB in total.
+const SOUND_FILES = [
+	'sounds/dice_roll1.mp3', 'sounds/dice_roll2.mp3', 'sounds/dice_roll3.mp3',
+	'sounds/dice_roll4.mp3', 'sounds/dice_roll5.mp3', 'sounds/dice_roll6.mp3',
+	'sounds/dice_shake.mp3', 'sounds/dice_reset.mp3'
+];
+
+// Each file is saved on its own and its failure ignored, so one bad file can
+// never stop the worker from installing (it still gets saved the first time
+// it is played online, through the fetch handler below).
+async function precacheSounds() {
+	const cache = await caches.open(CACHE_NAME);
+	await Promise.all(SOUND_FILES.map(async (file) => {
+		try {
+			const url = new URL(file, self.registration.scope).href;
+			const res = await fetch(url, { cache: 'no-cache' });
+			if (res.ok) await cache.put(url, res);
+		} catch (e) { /* skip this file */ }
+	}));
+}
+
+self.addEventListener('install', (event) => {
 	self.skipWaiting();
+	event.waitUntil(precacheSounds());
 });
 
 self.addEventListener('activate', (event) => {

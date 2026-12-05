@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.12
+Current version: v1.13
 
 ## Build Planner
 
@@ -16,7 +16,6 @@ For later consideration. Not ready to build.
 | 6 | Roll history | |
 | 7 | Mute button | Uses the existing sound setting |
 | 8 | Dungeon Master sound effects | Idea from LHN's HeroQuest dice roller |
-| 9 | Installable PWA version | **Moved to Build Queue as Q7 (install) and Q8 (splash).** Idea from LHN's HeroQuest dice roller. Goal: install from the phone's browser only. No Play Store or App Store. Add a web app manifest, icons (192, 512, maskable 512, and a 180 for the iOS Home Screen), and a service worker (gives true offline). Hosted on GitHub Pages (HTTPS), so use relative paths in the manifest so it works under the repo subpath. Android shows an Install prompt; iOS has no prompt, so users tap Share > Add to Home Screen in Safari (consider a small one-time hint for iOS users). Needs icon art from Jon first. Watch out: iOS can clear PWA storage after about 7 days of non-use, so #10 (Remember settings) needs a graceful fallback. *(Added by Claude. Change before authorizing if wanted.)* |
 | 10 | Remember settings | Keep dice counts and styles between sessions |
 | 11 | Vibrate on roll | |
 | 12 | Gray out unused dice | |
@@ -31,9 +30,18 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q9 | Save all sounds for offline | **Not yet authorized.** Today a sound is only saved after it has been played once online, so a sound played for the first time offline is silent. Fix: in `sw.js`, the `install` event saves all 8 sounds (`sounds/dice_roll1.mp3` to `dice_roll6.mp3`, `dice_shake.mp3`, `dice_reset.mp3`, about 180 KB) into the existing cache before the worker takes over. Each file is fetched and saved on its own inside try/catch, so one failed file can't stop the worker from installing. URLs are built from `self.registration.scope` so it works under the GitHub Pages subpath. `skipWaiting` stays. Because `sw.js` changes, phones that already have the app install the new worker on their next visit and get the sounds without playing anything first, which a first-launch-only list would have missed. The first-visit file list in `index.html` stays as it is. No `?v=` on the sounds or on `sw.js`; a changed sound gets a new file name. Version buster bumped to `?v=113` on the five `index.html` references. Verify: after the worker installs and before any roll, the cache holds all 8 mp3 files; update test on a scratch copy (load the old worker, then serve the new `sw.js`, reload twice) shows the sounds appear with no roll; offline, rolling 1 to 6 dice, shake and CLEAR ALL load their sound files with no failed requests; 0 JS errors. Known risk: Safari on iOS asks for audio in byte ranges and can refuse a whole saved file from a service worker; if iOS is silent offline, the follow-up is a small range responder in `sw.js`. Needs a real-device check: airplane mode on Android with every roll count, and the same on iOS. *(Added by Claude. Change before authorizing if wanted.)* | v1.13 |
 
 ## Build Log
+
+### v1.13 (2026-12-05)
+
+- [x] Save all sounds for offline (Q9, from Planner #18): `sw.js` now saves all 8 sounds (`dice_roll1` to `dice_roll6`, `dice_shake`, `dice_reset`, about 180 KB) into its cache during the `install` event, so a sound that was never played online still works offline.
+- [x] `sw.js`: new `SOUND_FILES` list and `precacheSounds()`; `install` handler now calls `skipWaiting()` and `event.waitUntil(precacheSounds())`. Each file is fetched and saved on its own inside try/catch so one failure can't stop the worker installing; URLs built from `self.registration.scope` (works under the GitHub Pages subpath). Because `sw.js` changed, phones that already have the app install the new worker on their next visit.
+- [x] `index.html` first-visit file list unchanged. No `?v=` on the sounds or on `sw.js`. Version buster bumped to `?v=113` on all five references, checked with `grep`. Updated version label to v1.13.
+- [x] Record keeping: Planner #9 (installable PWA) removed, since it was built as Q7 and Q8 (v1.06, v1.07). It should have been removed when those builds were logged.
+- Verification: headless Chromium against local servers under `/HeroDice/` with `max-age=600`. Fresh install: all 8 sounds in the cache before any roll. Offline: all 8 sounds load from the saved copies, a roll of 6 hero dice, a move roll and CLEAR ALL run with no failed sound requests. Existing install (scratch copy running the old worker, then the new `sw.js` served and `update()` called): 0 of 8 sounds saved before, 8 of 8 after, with no roll. One sound deleted on the server: the worker still installs and the other 7 are saved. 0 JS errors, no 4xx/5xx.
+- Not verified here: iOS. Safari asks for audio in byte ranges and may refuse a whole file served from a service worker, so iOS could still be silent offline; Chromium here loaded the saved files fine. If so, the follow-up is a small range responder in `sw.js`.
+- Needs a real-device check: after GitHub Pages publishes, visit once online (the new worker installs), then airplane mode on Android and try 1 to 6 dice, shake and CLEAR ALL; repeat on iOS.
 
 ### v1.12 (2026-12-05)
 
