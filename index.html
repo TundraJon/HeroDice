@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=119">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=119">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=119">
+<link rel="manifest" href="manifest.webmanifest?v=120">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=120">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=120">
 </head>
 
 <!-- STYLE -->
@@ -113,28 +113,19 @@
 	opacity: 0.35;
 }
 
-/* Skull and shield totals under the Hero and Monster dice (see update_totals()).
-   visibility: hidden keeps the space until a die has landed, so nothing jumps. */
+/* Skull and shield totals under the ROLL HERO and ROLL MONSTER buttons (see
+   update_totals()). visibility: hidden keeps the space until a die has landed,
+   so nothing jumps. */
 .totals {
-	height: 20px;
-	line-height: 20px;
+	height: 22px;
+	line-height: 22px;
+	font-size: 16px;
 	font-weight: bold;
 	visibility: hidden;
 }
 
-.totalicon {
-	width: 18px;
-	height: 18px;
-	margin-left: 10px;
-	vertical-align: middle;
-}
-
-.totalicon:first-child {
-	margin-left: 0;
-}
-
 .totals span {
-	margin-left: 3px;
+	margin-right: 6px;
 }
 
 .dicelabel {
@@ -289,7 +280,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=119">
+	<img src="images/gui/splash.jpg?v=120">
 </div>
 
 <script>
@@ -552,25 +543,28 @@ function mark_unused(side) {
 	}
 }
 
-// Fills the skull / hero shield / monster shield line under a Hero or Monster
-// group by counting the faces its dice have landed on. Dice still flipping have
-// no result yet, so a total never shows a face the player hasn't seen. The line
-// stays hidden until at least one die has landed.
+// Fills the skull and shield line under ROLL HERO or ROLL MONSTER by counting
+// the faces that side's dice have landed on. Dice still flipping have no result
+// yet, so a total never shows a face the player hasn't seen. Only the faces
+// that matter for that side are counted: in HeroQuest heroes block with white
+// shields (face "shield") and monsters with black shields (face "monster"), so a
+// hero die showing a black shield or a monster die showing a white one counts
+// for nothing. The line stays hidden until at least one die has landed, whatever
+// its face.
 function update_totals(side) {
 	var prefix=side.replace("dice","die");
 	var box=prefix.replace("die","totals");
-	var count={skull:0, shield:0, monster:0};
-	var landed=0;
+	var shieldface=(side=="combatdice")?"shield":"monster";
+	var skulls=0, shields=0, landed=0;
 	for (let i=1; i<=6; i++) {
 		var face=document.getElementById(prefix+i).result;
-		if(face in count) {
-			count[face]++;
-			landed++;
-		}
+		if(!face) continue;
+		landed++;
+		if(face=="skull") skulls++;
+		else if(face==shieldface) shields++;
 	}
-	document.getElementById(box+"_skull").textContent=count.skull;
-	document.getElementById(box+"_shield").textContent=count.shield;
-	document.getElementById(box+"_monster").textContent=count.monster;
+	document.getElementById(box+"_skull").textContent=skulls;
+	document.getElementById(box+"_shield").textContent=shields;
 	document.getElementById(box).style.visibility=landed?"visible":"hidden";
 }
 
@@ -1102,13 +1096,13 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=119">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=120">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.19)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.20)</div>
 
-	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under them is filled in by update_totals(). -->
+	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
 	<div class="combatdice">
 		<div class="griddice6">
 			<div class="dielabel sidecell">
@@ -1122,6 +1116,7 @@ function loadpage() {
 					<button id="combatdiceroll6" class="button_tiny" onclick="select_count('combatdice',6)">6</button>
 				</div>
 				<button id="rollhero" class="button_side" onclick="roll_combatdiemulti(dicecount.combatdice)">ROLL HERO</button>
+				<div class="totals" id="combattotals">&#x1F480; <span id="combattotals_skull">0</span> &#x1F6E1;&#xFE0F; <span id="combattotals_shield">0</span></div>
 			</div>
 			<div class="diebox">
 				<img id="combatdie1" class="dieimg" src="images/dice/hq21_combat_blank.png" onclick="roll_combatdiesingle(1)">
@@ -1142,14 +1137,9 @@ function loadpage() {
 				<img id="combatdie6" class="dieimg" src="images/dice/hq21_combat_blank.png" onclick="roll_combatdiesingle(6)">
 			</div>
 		</div>
-		<div class="totals" id="combattotals">
-			<svg class="totalicon"><use href="#classic-skull"/></svg><span id="combattotals_skull">0</span>
-			<svg class="totalicon"><use href="#classic-hero-shield"/></svg><span id="combattotals_shield">0</span>
-			<svg class="totalicon"><use href="#classic-monster-shield"/></svg><span id="combattotals_monster">0</span>
-		</div>
 	</div>
 
-	<!-- MONSTER dice: same layout, totals and behaviour as the Hero group. -->
+	<!-- MONSTER dice: same layout, totals (under ROLL MONSTER) and behaviour as the Hero group. -->
 	<div class="monsterdice">
 		<div class="griddice6">
 			<div class="dielabel sidecell">
@@ -1163,6 +1153,7 @@ function loadpage() {
 					<button id="monsterdiceroll6" class="button_tiny" onclick="select_count('monsterdice',6)">6</button>
 				</div>
 				<button id="rollmonster" class="button_side" onclick="roll_monsterdiemulti(dicecount.monsterdice)">ROLL MONSTER</button>
+				<div class="totals" id="monstertotals">&#x1F480; <span id="monstertotals_skull">0</span> &#x1F6E1;&#xFE0F; <span id="monstertotals_shield">0</span></div>
 			</div>
 			<div class="diebox">
 				<img id="monsterdie1" class="dieimg" src="images/dice/hq21_combat_blank.png" onclick="roll_monsterdiesingle(1)">
@@ -1182,11 +1173,6 @@ function loadpage() {
 			<div class="diebox">
 				<img id="monsterdie6" class="dieimg" src="images/dice/hq21_combat_blank.png" onclick="roll_monsterdiesingle(6)">
 			</div>
-		</div>
-		<div class="totals" id="monstertotals">
-			<svg class="totalicon"><use href="#classic-skull"/></svg><span id="monstertotals_skull">0</span>
-			<svg class="totalicon"><use href="#classic-hero-shield"/></svg><span id="monstertotals_shield">0</span>
-			<svg class="totalicon"><use href="#classic-monster-shield"/></svg><span id="monstertotals_monster">0</span>
 		</div>
 	</div>
 

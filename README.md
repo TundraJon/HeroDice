@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.19
+Current version: v1.20
 
 ## Build Planner
 
@@ -26,9 +26,16 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q16 | Move totals under the ROLL buttons, emoji, two counts only | **Not yet authorized.** Reworks the v1.19 totals. **Placement:** remove the totals line under each group of dice and put it inside the side cell directly under ROLL HERO and ROLL MONSTER (the cell has about 25px of free height), so the panel stops growing and `fit_screen()` goes back to the v1.18 scale. **Content:** two counts per side, as emoji: 💀 and 🛡️ (the v1.19 SVG icons go away). Hero side: 💀 skulls and 🛡️ hero shields (face `"shield"`) only. Monster side: 💀 skulls and 🛡️ monster shields (face `"monster"`) only. Why: in HeroQuest heroes block with white shields only and monsters with black shields only, so a hero die landing on a black shield, or a monster die landing on a white one, never counts for anything. Those faces are simply not counted, so the totals will not always add up to the dice rolled. Everything else stays as v1.19: counts update only when a die lands, include single-die rerolls, the line is hidden (space kept) until a die has landed, Move has no totals. Mechanism: `update_totals(side)` counts `"skull"` plus `"shield"` for Hero or `"monster"` for Monster; the `.totals` and `.totalicon` CSS and the three-count markup are replaced. Verify: seeded rolls with the totals checked against the landed faces by the rule above (including a hero die on a black shield and a monster die on a white shield, neither counted), single-die reroll, CLEAR ALL, 0 JS errors, screenshots at 360x640, 320x568 and 800x400 showing the line fits the side cell without overlap, and the panel scale equal to v1.18. Real-device check: how the emoji look on Android and iPhone (they differ by phone) and whether they are big enough. *(Placement, using emoji for both shields, and not counting the unused faces follow Jon's dictation; font size is Claude's choice. Change before authorizing if wanted.)* | v1.20 |
 
 ## Build Log
+
+### v1.20 (2026-12-05)
+
+- [x] Totals moved under the ROLL buttons, emoji, two counts only (Q16). `index.html`: removed the totals lines under the Hero and Monster dice and the `.totalicon` CSS; added `<div class="totals" id="combattotals">` under ROLL HERO and `monstertotals` under ROLL MONSTER, inside each side cell, showing 💀 and 🛡️ with a count each (`*_skull`, `*_shield`). `update_totals(side)` now counts skulls plus only the faces that matter for that side: Hero counts `"shield"` (white), Monster counts `"monster"` (black). The line shows once any die has landed, whatever its face. `.totals` is 16px bold in a 22px-high box. Comments updated. Version buster `?v=120` on all five references (checked with `grep`), label v1.20.
+- [x] Rule basis: in HeroQuest heroes block with white shields only and monsters with black shields only, so a hero die on a black shield or a monster die on a white shield counts for nothing (checked against rules summaries before building).
+- Verification: real app in headless Chromium, with the dice forced through a scripted random queue. Hero faces skull, shield, monster gave 1 and 1 (black shield ignored); Monster faces shield, monster gave 0 and 1 (white shield ignored); a single uncounted die still shows the line as 0 and 0; a flipping die is excluded; single-die reroll, CLEAR ALL and a symbol change mid-roll all behave; 0 JS errors. Panel size identical to v1.18 at 360x640, 320x568 and 800x400, and the line sits inside the side cell below the ROLL button, inside the screen. Screenshot checked: emoji render.
+- Not changed on purpose: the totals will not always add up to the dice rolled (unused faces are not counted); the unused Classic shield symbols stay in the sheet because the dice faces use them.
+- Needs a real-device check: how 💀 and 🛡️ look on Android and iPhone (emoji differ by phone) and whether 16px is big enough at the table.
 
 ### v1.19 (2026-12-05)
 
