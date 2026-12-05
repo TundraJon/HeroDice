@@ -229,7 +229,7 @@ var dicestyle_hero="hq21";
 var dicestyle_monster="hq21";
 var dicestyle_move="hq21";
 var pendingroll={combat:0, monster:0, move:0};
-var dicecount={combatdice:3, monsterdice:2};
+var dicecount={combatdice:3, monsterdice:2, movedice:2};
 </script>
 
 <!-- SOUND EFFECTS -->
@@ -663,7 +663,9 @@ async function roll_both() {
 
 function select_count(side,number) {
 	dicecount[side]=number;
-	for (let i=1; i<=6; i++) {
+	// Move has only two selector buttons; Hero and Monster have six
+	var buttons=(side=="movedice")?2:6;
+	for (let i=1; i<=buttons; i++) {
 		document.getElementById(side+"roll"+i).classList.toggle("selected",i==number);
 	}
 }
@@ -696,6 +698,7 @@ function loadpage() {
 	reset_dice();
 	select_count("combatdice",dicecount.combatdice);
 	select_count("monsterdice",dicecount.monsterdice);
+	select_count("movedice",dicecount.movedice);
 	fit_screen();
 	window.addEventListener("resize",fit_screen);
 }
@@ -743,7 +746,7 @@ function loadpage() {
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.04)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.05)</div>
 
 	<div class="combatdice">
 		<div class="griddice6">
@@ -820,10 +823,10 @@ function loadpage() {
 			<div class="dielabel">
 				<div class="dicelabel">MOVE</div>
 				<div class="gridbutton2">
-					<button id="movediceroll1" class="button_tiny" onclick="roll_movediejustone()">1</button>
-					<button id="movediceroll2" class="button_tiny" onclick="roll_movediemulti(2)">2</button>
+					<button id="movediceroll1" class="button_tiny" onclick="select_count('movedice',1)">1</button>
+					<button id="movediceroll2" class="button_tiny" onclick="select_count('movedice',2)">2</button>
 				</div>
-				<button id="rollmove" class="button_side" onclick="roll_movediemulti(2)">ROLL MOVE</button>
+				<button id="rollmove" class="button_side" onclick="roll_movediemulti(dicecount.movedice)">ROLL MOVE</button>
 			</div>
 			<div class="diebox">
 				<img id="movedie1" class="dieimg" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27256%27 height=%27256%27/%3E" onclick="roll_movediesingle(1)">

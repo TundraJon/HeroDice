@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.04
+Current version: v1.05
 
 ## Build Planner
 
@@ -31,11 +31,19 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q6 | Movement dice count selector | Move 1 and 2 buttons become selectors with the same red highlight as Hero and Monster. Default 2. Tapping a number only selects it. ROLL MOVE rolls the selected number and an unused second die goes blank. Tapping a die still rolls just that die. ROLL BOTH stays combat only. CLEAR ALL clears dice but keeps the selection | v1.05 |
 | Q7 | Installable PWA (browser install only) | **Not yet authorized.** Icon: gargoyle art, step #6 of the fit mockups (art scaled to 123% so the wing tips sit just inside the Android circle crop; if it clips on a real phone, step down to #3-#5). Files: `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png` (all the same full-bleed art), `icons/apple-touch-icon-180.png`, `manifest.webmanifest`, `sw.js` (site root, same folder as `index.html`). Manifest: name HeroDice, short_name HeroDice, `start_url` and `scope` `./` (relative, so it works under the GitHub Pages repo subpath), `display: standalone`, dark `background_color` and `theme_color` matched to the splash image (Q8), icons listed with `purpose: any` and `maskable`. **Service worker (network-first, adapted from Jon's Stratosphere approach):** same-origin GET only; fetches with `cache: 'no-cache'` so one reload after an update is enough; if the network gives no answer within 3 seconds or fails, serves its saved copy (offline use); saves every good response and deletes older saved copies of the same path with a different `?v=`; `skipWaiting` + `clients.claim`; on first visit the page sends the worker the list of files it loaded (`performance.getEntriesByType('resource')`) so they get saved. Constant `CACHE_NAME`, no per-release bump needed. Optional "network down for 1 hour after one failure" shortcut so offline launches are instant. *(Added by Claude: I'd keep it, since this app gets used at the table with bad signal.)* **Version buster:** `?v=<version without the dot>` (v1.06 = `?v=106`) on the manifest link, icon links (favicon, apple-touch-icon), `images/gui/logo.png`, and the Q8 splash image, all bumped together every release, checked with `grep`. Never on `sw.js`. Not on the dice images built in JS, the CSS background, or sounds (the service worker covers those). Icons listed inside the manifest can't carry `?v=`, so a changed icon gets a new file name. Rule is also in CLAUDE.md. `index.html`: manifest link, apple-touch-icon link, theme-color meta, and an inline script (try/catch) that registers `sw.js` with a relative path after `load` and sends the first-visit file list. Android shows the Install prompt; iOS has no prompt (Share > Add to Home Screen). Verify: manifest and icons load, service worker registers, reload offline works, after a `?v=` bump a reload serves the new file and only the newest copy is saved, 0 JS errors. Needs a real-device check: Android install + maskable crop, iOS Add to Home Screen icon (iOS behavior untested in Stratosphere), offline launch. *(Added by Claude. Change before authorizing if wanted.)* | v1.06 |
 | Q8 | Launch splash overlay (HeroQuest logo + dice) | **Not yet authorized.** The phone's own splash can't be customized (Android uses the manifest icon, the gargoyle), so the page shows its own splash right after it. Full-screen overlay with the HeroQuest logo + dice image, `position: fixed`, `dvh` not `100vh`. Background color sampled from the image edge so the handoff from the system splash looks seamless (same color as the manifest `background_color`). Visible until the page is ready, minimum about 0.8s, maximum about 1.5s, 0.3s fade out, tap to skip. Shows only when running as an installed app (`display-mode: standalone`), not in a normal browser tab. Image downsized to about 1024px and added to the service worker cache. Needs the logo + dice file from Jon at build time. Note: "HeroQuest" is a Hasbro/Avalon Hill trademark, fine for personal use, risky if the app is ever sold. *(Added by Claude. Change before authorizing if wanted.)* | v1.07 |
 
 ## Build Log
+
+### v1.05 (2026-12-05)
+
+- [x] Movement dice count selector (Q6): Move 1 and 2 buttons are now selectors with the same red highlight as Hero and Monster. Default 2. Tapping a number only selects it.
+- [x] `index.html`: `dicecount` gets `movedice:2`; Move buttons call `select_count('movedice',n)`; ROLL MOVE rolls `dicecount.movedice`; `select_count` loops over 2 buttons for Move (6 for Hero/Monster); `loadpage` highlights the default Move selection.
+- [x] Unchanged on purpose: tapping a die rolls just that die, ROLL BOTH stays combat only, CLEAR ALL clears dice but keeps all three selections. `roll_movediejustone()` is no longer called by any button (left in place, not removed).
+- [x] Updated version label to v1.05.
+- Verification: headless browser at 360x640, driving the real page. Default selection is 2; tapping 1 selects without rolling; ROLL MOVE with 1 rolls die 1 and leaves die 2 blank; with 2 rolls both; CLEAR ALL keeps the selection and blanks dice; tapping die 2 rolls only die 2; ROLL BOTH leaves Move dice blank; Hero/Monster selectors unaffected. Screenshot checked. 0 new JS errors: the one `play() failed ... user didn't interact` error on load is the same on the unmodified v1.04 (the load-time sound, Planner #15).
+- Needs a real-device check: red highlight and button size on the Move selector on a phone, and the rolls themselves with real touch.
 
 ### v1.04 (2026-12-03)
 
