@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=110">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=110">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=110">
+<link rel="manifest" href="manifest.webmanifest?v=111">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=111">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=111">
 </head>
 
 <!-- STYLE -->
@@ -260,7 +260,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=110">
+	<img src="images/gui/splash.jpg?v=111">
 </div>
 
 <script>
@@ -761,7 +761,11 @@ function loadpage() {
 	toggle_symbols_hero();
 	toggle_symbols_monster();
 	toggle_symbols_move();
-	reset_dice();
+	// Same as reset_dice() but without its sound: an installed Android app is
+	// allowed to autoplay, so the clear sound would play on every launch.
+	reset_combatdice();
+	reset_monsterdice();
+	reset_movedice();
 	select_count("combatdice",dicecount.combatdice);
 	select_count("monsterdice",dicecount.monsterdice);
 	select_count("movedice",dicecount.movedice);
@@ -808,11 +812,11 @@ function loadpage() {
 	<!--<div class="title">HeroQuest Dice Roller</div>-->
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=110">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=111">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.10)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.11)</div>
 
 	<div class="combatdice">
 		<div class="griddice6">

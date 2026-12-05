@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.10
+Current version: v1.11
 
 ## Build Planner
 
@@ -21,11 +21,11 @@ For later consideration. Not ready to build.
 | 11 | Vibrate on roll | |
 | 12 | Gray out unused dice | |
 | 13 | Skull and shield totals | Shown under each side |
-| 15 | Remove sound on app load | Clear All keeps its sound |
 | 16 | Clean up unused dice PNGs | Delete the 43 unused files in images/dice/ (all `*_move_*` files and the non-blank `*_combat_*` faces) when ready. Kept for now as color reference for the code-drawn dice. Keep the five `*_combat_blank.png` files, which the page still uses. Also consider renaming those five dice background files to something clearer (the code references them in `show_combat` and the HTML `src` attributes, so a rename means updating both). *(Added by Claude. Change before authorizing if wanted.)* |
 | 17 | Decelerating roll timing | Dice currently flip through a fixed face sequence at a flat 100ms (combat) or 75ms (move) per step, and every die starts and lands together. Proposed: one shared roll-animation helper used by all three `resolveDie*` functions, with delays that grow each step (about 50, 70, 100, 150, 230ms), a small random stagger per die so they land one after another, and shuffled flicker faces. Keep the `animid` cancel guard. Possible add-ons, each needing separate approval: tumble/hop/squash CSS motion, vibrate on landing (see #11), a clack sound per face change. Risk: total roll gets a bit longer (about 600-700ms), which may feel slow with six dice. *(Added by Claude. Change before authorizing if wanted.)* |
 | 18 | Save all sounds for offline | Found while building Q7: the service worker only saves files the page has actually requested, and sounds load when first played (`new Audio(...)` in the sfx functions). Offline, a roll sound plays only if it was already played once online; an unsaved one fails silently with a console error (seen: `dice_roll3.mp3`). Fix idea: add the 8 `sounds/*.mp3` URLs to the first-visit list the page sends to the worker (and keep them in the worker's save list), so all sounds are available offline from the first visit. *(Added by Claude. Change before authorizing if wanted.)* |
 | 19 | Clean up old icon files | Delete the unused gargoyle icon files in `icons/`: step #6 (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`), step #3 (the four `-s3` files) and step #1 (the four `-s1` files), 12 files in all. Kept for now in case the gargoyle is wanted back (Jon liked it, but chose the full HeroQuest icon in v1.10 as a trial). The live set is the four `-hq` files. Users who already loaded the app may also hold orphaned old icon copies in their service worker cache (under 100 KB, harmless). *(Added by Claude. Change before authorizing if wanted.)* |
+| 20 | Catch audio `play()` failures | Found while investigating #15: `sfx_dice`, `sfx_shake` and `sfx_reset` call `sfx.play()` without handling the promise it returns, so any failure (autoplay blocked, or a sound file missing offline, see #18) throws an unhandled error in the console. Harmless to play, but noisy, and it would hide real errors in testing. Fix idea: `sfx.play().catch(function() {})` in the three functions, or one shared `play_sound(file)` helper they all call. *(Added by Claude. Change before authorizing if wanted.)* |
 
 ## Build Queue
 
@@ -35,6 +35,15 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.11 (2026-12-05)
+
+- [x] No sound on app load (Planner #15): `loadpage()` now calls `reset_combatdice()`, `reset_monsterdice()` and `reset_movedice()` instead of `reset_dice()`, so the clear sound no longer plays at launch. Cause: `reset_dice()` always called `sfx_reset()` first, and an installed Android app is allowed to autoplay, so it played on every launch (a normal browser tab blocked it, leaving only a console error).
+- [x] CLEAR ALL still calls `reset_dice()`, so it keeps its sound. Rolls, shake and the other sounds are unchanged.
+- [x] Version buster bumped to `?v=111` on all five references, checked with `grep`. Updated version label to v1.11.
+- Verification: headless Chromium driving the real page, with a spy on audio playback, compared with v1.10. Expected vs actual: sounds on load went from `dice_reset.mp3` (before) to none (after); CLEAR ALL still plays `dice_reset.mp3`; ROLL HERO still plays `dice_shake.mp3` then `dice_roll3.mp3`; default selectors still set. Without the spy, JS errors on load went from 1 (the autoplay `play()` error) to 0.
+- Needs a real-device check: launch the installed Android app and confirm there is no sound at launch, that CLEAR ALL and rolls still make their sounds, and that the iOS Home Screen app is quiet at launch too.
+- Logged, not fixed: audio `play()` failures are never caught (Planner #20).
 
 ### v1.10 (2026-12-05)
 
