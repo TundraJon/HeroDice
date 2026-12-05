@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=113">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=113">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=113">
+<link rel="manifest" href="manifest.webmanifest?v=114">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=114">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=114">
 </head>
 
 <!-- STYLE -->
@@ -211,6 +211,17 @@ body {
 	background-color: #f3dcae;
 	border: 4px solid #4a2c12;
 	border-radius: 8px;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* Each Settings option is a <label> around its radio button and word, so a tap
+   anywhere on the row selects it (the radio's own onclick still fires).
+   display: block makes the whole row the tap area, not just the text. */
+.settings label {
+	display: block;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
 }
 
 .settingsgrid {
@@ -260,7 +271,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=113">
+	<img src="images/gui/splash.jpg?v=114">
 </div>
 
 <script>
@@ -824,11 +835,11 @@ function loadpage() {
 	<!--<div class="title">HeroQuest Dice Roller</div>-->
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=113">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=114">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.13)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.14)</div>
 
 	<div class="combatdice">
 		<div class="griddice6">
@@ -930,36 +941,36 @@ function loadpage() {
 		<div class="settingsgrid">
 			<div>
 				<div class="dicetypelineheader">Hero</div>
-				<div class="dicetypeline"><input type="radio" name="dice_style_hero" id="dice_hero_hq21" onclick="toggle_dice_hero()" checked> Core</div>
-				<div class="dicetypeline"><input class="dicetypeline" type="radio" name="dice_style_hero" id="dice_hero_fl" onclick="toggle_dice_hero()"> Light</div>
-				<div class="dicetypeline"><input class="dicetypeline" type="radio" name="dice_style_hero" id="dice_hero_tfh" onclick="toggle_dice_hero()"> Frozen</div>
-				<div class="dicetypeline"><input class="dicetypeline" type="radio" name="dice_style_hero" id="dice_hero_veil" onclick="toggle_dice_hero()"> Veil</div>
-				<div class="dicetypeline"><input type="radio" name="dice_style_hero" id="dice_hero_jungle" onclick="toggle_dice_hero()"> Jungle</div>
+				<div class="dicetypeline"><label><input type="radio" name="dice_style_hero" id="dice_hero_hq21" onclick="toggle_dice_hero()" checked> Core</label></div>
+				<div class="dicetypeline"><label><input class="dicetypeline" type="radio" name="dice_style_hero" id="dice_hero_fl" onclick="toggle_dice_hero()"> Light</label></div>
+				<div class="dicetypeline"><label><input class="dicetypeline" type="radio" name="dice_style_hero" id="dice_hero_tfh" onclick="toggle_dice_hero()"> Frozen</label></div>
+				<div class="dicetypeline"><label><input class="dicetypeline" type="radio" name="dice_style_hero" id="dice_hero_veil" onclick="toggle_dice_hero()"> Veil</label></div>
+				<div class="dicetypeline"><label><input type="radio" name="dice_style_hero" id="dice_hero_jungle" onclick="toggle_dice_hero()"> Jungle</label></div>
 				<div class="dicetypelineheader">Symbols:</div>
-				<div class="dicetypeline"><input type="radio" name="symbols_hero" id="symbols_hero_new" onclick="toggle_symbols_hero()" checked> New</div>
-				<div class="dicetypeline"><input type="radio" name="symbols_hero" id="symbols_hero_classic" onclick="toggle_symbols_hero()"> Classic</div>
+				<div class="dicetypeline"><label><input type="radio" name="symbols_hero" id="symbols_hero_new" onclick="toggle_symbols_hero()" checked> New</label></div>
+				<div class="dicetypeline"><label><input type="radio" name="symbols_hero" id="symbols_hero_classic" onclick="toggle_symbols_hero()"> Classic</label></div>
 			</div>
 			<div>
 				<div class="dicetypelineheader">Monster</div>
-				<div class="dicetypeline"><input type="radio" name="dice_style_monster" id="dice_monster_hq21" onclick="toggle_dice_monster()" checked> Core</div>
-				<div class="dicetypeline"><input type="radio" name="dice_style_monster" id="dice_monster_fl" onclick="toggle_dice_monster()"> Light</div>
-				<div class="dicetypeline"><input type="radio" name="dice_style_monster" id="dice_monster_tfh" onclick="toggle_dice_monster()"> Frozen</div>
-				<div class="dicetypeline"><input type="radio" name="dice_style_monster" id="dice_monster_veil" onclick="toggle_dice_monster()"> Veil</div>
-				<div class="dicetypeline"><input type="radio" name="dice_style_monster" id="dice_monster_jungle" onclick="toggle_dice_monster()"> Jungle</div>
+				<div class="dicetypeline"><label><input type="radio" name="dice_style_monster" id="dice_monster_hq21" onclick="toggle_dice_monster()" checked> Core</label></div>
+				<div class="dicetypeline"><label><input type="radio" name="dice_style_monster" id="dice_monster_fl" onclick="toggle_dice_monster()"> Light</label></div>
+				<div class="dicetypeline"><label><input type="radio" name="dice_style_monster" id="dice_monster_tfh" onclick="toggle_dice_monster()"> Frozen</label></div>
+				<div class="dicetypeline"><label><input type="radio" name="dice_style_monster" id="dice_monster_veil" onclick="toggle_dice_monster()"> Veil</label></div>
+				<div class="dicetypeline"><label><input type="radio" name="dice_style_monster" id="dice_monster_jungle" onclick="toggle_dice_monster()"> Jungle</label></div>
 				<div class="dicetypelineheader">Symbols:</div>
-				<div class="dicetypeline"><input type="radio" name="symbols_monster" id="symbols_monster_new" onclick="toggle_symbols_monster()" checked> New</div>
-				<div class="dicetypeline"><input type="radio" name="symbols_monster" id="symbols_monster_classic" onclick="toggle_symbols_monster()"> Classic</div>
+				<div class="dicetypeline"><label><input type="radio" name="symbols_monster" id="symbols_monster_new" onclick="toggle_symbols_monster()" checked> New</label></div>
+				<div class="dicetypeline"><label><input type="radio" name="symbols_monster" id="symbols_monster_classic" onclick="toggle_symbols_monster()"> Classic</label></div>
 			</div>
 			<div>
 				<div class="dicetypelineheader">Move</div>
-				<div class="dicetypelinenarrow"><input type="radio" name="dice_style_move" id="dice_move_hq21" onclick="toggle_dice_move()" checked> Core</div>
-				<div class="dicetypelinenarrow"><input type="radio" name="dice_style_move" id="dice_move_fl" onclick="toggle_dice_move()"> Light</div>
-				<div class="dicetypelinenarrow"><input type="radio" name="dice_style_move" id="dice_move_tfh" onclick="toggle_dice_move()"> Frozen</div>
-				<div class="dicetypelinenarrow"><input type="radio" name="dice_style_move" id="dice_move_veil" onclick="toggle_dice_move()"> Veil</div>
-				<div class="dicetypelinenarrow"><input type="radio" name="dice_style_move" id="dice_move_jungle" onclick="toggle_dice_move()"> Jungle</div>
+				<div class="dicetypelinenarrow"><label><input type="radio" name="dice_style_move" id="dice_move_hq21" onclick="toggle_dice_move()" checked> Core</label></div>
+				<div class="dicetypelinenarrow"><label><input type="radio" name="dice_style_move" id="dice_move_fl" onclick="toggle_dice_move()"> Light</label></div>
+				<div class="dicetypelinenarrow"><label><input type="radio" name="dice_style_move" id="dice_move_tfh" onclick="toggle_dice_move()"> Frozen</label></div>
+				<div class="dicetypelinenarrow"><label><input type="radio" name="dice_style_move" id="dice_move_veil" onclick="toggle_dice_move()"> Veil</label></div>
+				<div class="dicetypelinenarrow"><label><input type="radio" name="dice_style_move" id="dice_move_jungle" onclick="toggle_dice_move()"> Jungle</label></div>
 				<div class="dicetypelineheadernarrow">Symbols:</div>
-				<div class="dicetypelinenarrow"><input type="radio" name="symbols_move" id="symbols_move_new" onclick="toggle_symbols_move()"> New</div>
-				<div class="dicetypelinenarrow"><input type="radio" name="symbols_move" id="symbols_move_classic" onclick="toggle_symbols_move()" checked> Classic</div>
+				<div class="dicetypelinenarrow"><label><input type="radio" name="symbols_move" id="symbols_move_new" onclick="toggle_symbols_move()"> New</label></div>
+				<div class="dicetypelinenarrow"><label><input type="radio" name="symbols_move" id="symbols_move_classic" onclick="toggle_symbols_move()" checked> Classic</label></div>
 			</div>
 		</div>
 		<button id="closesettings" class="button_med" onclick="toggle_settings()">CLOSE</button>
