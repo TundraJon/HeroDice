@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=120">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=120">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=120">
+<link rel="manifest" href="manifest.webmanifest?v=121">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=121">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=121">
 </head>
 
 <!-- STYLE -->
@@ -69,6 +69,7 @@
 	display: grid;
 	grid-template-columns: 100px 80px 80px 80px;
 	grid-template-rows: 80px 80px;
+	row-gap: calc(var(--extra, 0px) * 0.12);
 	padding: 5px;
    justify-content: center;
 }
@@ -115,12 +116,24 @@
 
 /* Skull and shield totals under the ROLL HERO and ROLL MONSTER buttons (see
    update_totals()). visibility: hidden keeps the space until a die has landed,
-   so nothing jumps. */
+   so nothing jumps. The pill behind them takes the Move die colors of the chosen
+   Move style (set_pill_colors() fills the --pill-* variables; the fallbacks are
+   the Core colors), so the pale emoji stand out on the parchment. The 22px height
+   includes the border. */
 .totals {
+	box-sizing: border-box;
+	width: fit-content;
 	height: 22px;
-	line-height: 22px;
+	margin: 0 auto;
+	padding: 0 8px;
+	line-height: 18px;
 	font-size: 16px;
 	font-weight: bold;
+	color: var(--pill-pip, #ffffff);
+	background: linear-gradient(to bottom, var(--pill-top, #9e4545), var(--pill-mid, #9a0c0c) 45%, var(--pill-low, #6a0808));
+	border: 2px solid var(--pill-edge, #3b0606);
+	border-radius: 11px;
+	box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
 	visibility: hidden;
 }
 
@@ -135,16 +148,30 @@
 	text-align: center;
 }
 
+/* Spread on tall screens. fit_screen() puts the spare height into --extra and
+   these rules share it out as added gaps (weights add up to 100%): title to Hero
+   12%, Hero to Monster 28%, Monster to Move 22%, the gap between the two dice
+   rows inside Hero 12% and inside Monster 12% (.griddice6 row-gap), Move to the
+   bottom buttons 14% (.dicecontrols). --extra is 0 when there is no spare height. */
 .combatdice {
 	text-align: center;
+	margin-top: calc(var(--extra, 0px) * 0.12);
 }
 
 .monsterdice {
 	text-align: center;
+	margin-top: calc(var(--extra, 0px) * 0.28);
 }
 
 .movedice {
 	text-align: center;
+	margin-top: calc(var(--extra, 0px) * 0.22);
+}
+
+/* Extra space above each "Symbols:" header in Settings, so it isn't jammed
+   against the Jungle row above it. */
+.symbolsgap {
+	margin-top: 14px;
 }
 
 /* Settings rows and headers. The "narrow" versions (smaller indent) are used in the Move column. */
@@ -174,6 +201,7 @@
 .dicecontrols {
 	text-align: center;
 	padding: 10px;
+	margin-top: calc(var(--extra, 0px) * 0.14);
 }
 
 .logo {
@@ -280,7 +308,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=120">
+	<img src="images/gui/splash.jpg?v=121">
 </div>
 
 <script>
@@ -423,6 +451,11 @@ var moveart={
 	veil: {"edge": "#29063b", "rim": "#560a7c", "top": "#80459e", "mid": "#6a0c9a", "low": "#49086a", "pip": "#ffffff"},
 	jod: {"edge": "#0b2a10", "rim": "#12421b", "top": "#4f9a5b", "mid": "#1f7a2e", "low": "#145a20", "pip": "#ffffff"}
 };
+
+// Pill behind the totals under ROLL HERO / ROLL MONSTER: the Move style's colors
+// from moveart, except Light, whose pale colors would hide the pale skull emoji.
+// Light gets this brown instead, about as deep as the other styles.
+var pillbrown={"top": "#9e7045", "mid": "#8a4f10", "low": "#5f3509", "edge": "#3b2106", "pip": "#ffffff"};
 
 // Pip centres on the 256 x 256 move die, indexed by face value (0 = no pips).
 var pippositions=[
@@ -638,6 +671,18 @@ function reset_dice() {
 	reset_movedice();
 }
 
+// Copies the chosen Move style's colors into the CSS variables the totals pill
+// uses (see .totals). Called by toggle_dice_move(), which loadpage() also runs.
+function set_pill_colors() {
+	var c=(dicestyle_move=="fl")?pillbrown:moveart[dicestyle_move];
+	var root=document.documentElement.style;
+	root.setProperty("--pill-top",c.top);
+	root.setProperty("--pill-mid",c.mid);
+	root.setProperty("--pill-low",c.low);
+	root.setProperty("--pill-edge",c.edge);
+	root.setProperty("--pill-pip",c.pip);
+}
+
 // Style radios. Each one maps the checked radio to a style key (the Jungle radio
 // is the "jod" key), then blanks that group so it redraws in the new style. Core
 // ("hq21") is the fallback if none of the others is checked. The Monster and
@@ -687,6 +732,7 @@ function toggle_dice_move() {
 		dicestyle_move="hq21";
 	}
 	reset_movedice();
+	set_pill_colors();
 	save_settings();
 }
 
@@ -951,9 +997,23 @@ function select_count(side,number) {
 // Scales the panel so all of it fits the screen at any size or orientation (the
 // smaller of the width and height ratios), then centres it. Runs on load and on
 // every resize.
+// On a tall screen the width is the limit and the panel would leave empty bars
+// above and below. There the spare height (screen height divided by the scale,
+// minus the panel's natural height) goes into the --extra variable, which the
+// CSS shares out as added gaps between the sections (see .combatdice). It is
+// capped at 40% of the natural height so a very tall screen isn't over-stretched.
+// When the height is the limit (landscape) --extra stays 0 and nothing changes.
 function fit_screen() {
 	var panel=document.querySelector(".panel");
-	var scale=Math.min(document.documentElement.clientWidth/panel.offsetWidth, document.documentElement.clientHeight/panel.offsetHeight);
+	panel.style.setProperty("--extra","0px");
+	var natural=panel.offsetHeight;
+	var widthscale=document.documentElement.clientWidth/panel.offsetWidth;
+	var heightscale=document.documentElement.clientHeight/natural;
+	var scale=Math.min(widthscale,heightscale);
+	if(widthscale<=heightscale) {
+		var extra=Math.min(document.documentElement.clientHeight/scale-natural,natural*0.4);
+		panel.style.setProperty("--extra",extra+"px");
+	}
 	panel.style.transform="scale("+scale+")";
 	panel.style.left=(document.documentElement.clientWidth-panel.offsetWidth*scale)/2+"px";
 	panel.style.top=(document.documentElement.clientHeight-panel.offsetHeight*scale)/2+"px";
@@ -1096,11 +1156,11 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=120">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=121">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.20)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.21)</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
 	<div class="combatdice">
@@ -1214,7 +1274,7 @@ function loadpage() {
 				<div class="dicetypeline"><label><input type="radio" name="dice_style_hero" id="dice_hero_tfh" onclick="toggle_dice_hero()"> Frozen</label></div>
 				<div class="dicetypeline"><label><input type="radio" name="dice_style_hero" id="dice_hero_veil" onclick="toggle_dice_hero()"> Veil</label></div>
 				<div class="dicetypeline"><label><input type="radio" name="dice_style_hero" id="dice_hero_jungle" onclick="toggle_dice_hero()"> Jungle</label></div>
-				<div class="dicetypelineheader">Symbols:</div>
+				<div class="dicetypelineheader symbolsgap">Symbols:</div>
 				<div class="dicetypeline"><label><input type="radio" name="symbols_hero" id="symbols_hero_new" onclick="toggle_symbols_hero()" checked> New</label></div>
 				<div class="dicetypeline"><label><input type="radio" name="symbols_hero" id="symbols_hero_classic" onclick="toggle_symbols_hero()"> Classic</label></div>
 			</div>
@@ -1225,7 +1285,7 @@ function loadpage() {
 				<div class="dicetypeline"><label><input type="radio" name="dice_style_monster" id="dice_monster_tfh" onclick="toggle_dice_monster()"> Frozen</label></div>
 				<div class="dicetypeline"><label><input type="radio" name="dice_style_monster" id="dice_monster_veil" onclick="toggle_dice_monster()"> Veil</label></div>
 				<div class="dicetypeline"><label><input type="radio" name="dice_style_monster" id="dice_monster_jungle" onclick="toggle_dice_monster()"> Jungle</label></div>
-				<div class="dicetypelineheader">Symbols:</div>
+				<div class="dicetypelineheader symbolsgap">Symbols:</div>
 				<div class="dicetypeline"><label><input type="radio" name="symbols_monster" id="symbols_monster_new" onclick="toggle_symbols_monster()" checked> New</label></div>
 				<div class="dicetypeline"><label><input type="radio" name="symbols_monster" id="symbols_monster_classic" onclick="toggle_symbols_monster()"> Classic</label></div>
 			</div>
@@ -1236,7 +1296,7 @@ function loadpage() {
 				<div class="dicetypelinenarrow"><label><input type="radio" name="dice_style_move" id="dice_move_tfh" onclick="toggle_dice_move()"> Frozen</label></div>
 				<div class="dicetypelinenarrow"><label><input type="radio" name="dice_style_move" id="dice_move_veil" onclick="toggle_dice_move()"> Veil</label></div>
 				<div class="dicetypelinenarrow"><label><input type="radio" name="dice_style_move" id="dice_move_jungle" onclick="toggle_dice_move()"> Jungle</label></div>
-				<div class="dicetypelineheadernarrow">Symbols:</div>
+				<div class="dicetypelineheadernarrow symbolsgap">Symbols:</div>
 				<div class="dicetypelinenarrow"><label><input type="radio" name="symbols_move" id="symbols_move_new" onclick="toggle_symbols_move()"> New</label></div>
 				<div class="dicetypelinenarrow"><label><input type="radio" name="symbols_move" id="symbols_move_classic" onclick="toggle_symbols_move()" checked> Classic</label></div>
 			</div>
