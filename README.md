@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.06
+Current version: v1.07
 
 ## Build Planner
 
@@ -32,9 +32,18 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q8 | Launch splash overlay (HeroQuest logo + dice) | **Not yet authorized.** The phone's own splash can't be customized (Android uses the manifest icon, the gargoyle), so the page shows its own splash right after it. Full-screen overlay with the HeroQuest logo + dice image, `position: fixed`, `dvh` not `100vh`. Background color sampled from the image edge so the handoff from the system splash looks seamless (same color as the manifest `background_color`). Visible until the page is ready, minimum about 0.8s, maximum about 1.5s, 0.3s fade out, tap to skip. Shows only when running as an installed app (`display-mode: standalone`), not in a normal browser tab. Image downsized to about 1024px and added to the service worker cache. Needs the logo + dice file from Jon at build time. Note: "HeroQuest" is a Hasbro/Avalon Hill trademark, fine for personal use, risky if the app is ever sold. *(Added by Claude. Change before authorizing if wanted.)* | v1.07 |
 
 ## Build Log
+
+### v1.07 (2026-12-05)
+
+- [x] Launch splash overlay (Q8): when HeroDice is opened from the Home Screen as an installed app, the HeroQuest logo + dice image fills the screen right after the phone's own splash, then fades out. Not shown in a normal browser tab.
+- [x] New file: `images/gui/splash.jpg` (1024x1024, 122 KB, the logo + dice image from Jon). The service worker saves it with the other files.
+- [x] `index.html`: `#splash` overlay (`position: fixed`, `height: 100dvh`, background `#211410`, same as the manifest `background_color`); CSS shows it only inside `@media (display-mode: standalone)`; `hide_splash()` fades it (0.3 s) and removes it, safe to call repeatedly; hides at page load but not before 0.8 s, and always by 1.5 s; tap anywhere skips it.
+- [x] Version buster bumped to `?v=107` on all five references (manifest, icon, apple-touch-icon, logo, splash image), checked with `grep`. Updated version label to v1.07.
+- Verification: headless Chromium against a local server under `/HeroDice/`. In a normal tab the splash stays hidden and the app works. Splash behavior was tested on a scratch copy with the standalone media query forced on, because headless Chromium can't be put in real standalone mode: splash covers the 360x640 viewport, image loads, still up at 0.68 s, gone by 1.7 s, tap skips within 0.45 s, and on a deliberately slow load it is still up at 1.2 s and gone by 2.1 s before the page finished loading. Service worker saved `splash.jpg?v=107`. Screenshots checked: the splash edges blend into the background color and the app shows normally behind it. 0 JS errors (the load-time `play()` error is the known Planner #15 item).
+- Not verified here: that a real installed app reports `display-mode: standalone` and shows the splash (the media query itself was not exercised).
+- Needs a real-device check: installed Android launch (system splash with the gargoyle, then this splash, no visible seam), tap to skip, that it does not appear in a normal Chrome tab, and iOS standalone launch (if the splash never shows on iOS, we add a `navigator.standalone` check).
 
 ### v1.06 (2026-12-05)
 

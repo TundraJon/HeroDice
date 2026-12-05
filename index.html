@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=106">
-<link rel="icon" type="image/png" href="icons/icon-192.png?v=106">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png?v=106">
+<link rel="manifest" href="manifest.webmanifest?v=107">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=107">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png?v=107">
 </head>
 
 <!-- STYLE -->
@@ -219,9 +219,71 @@ body {
 	padding-bottom: 15px;
 }
 
+/* Launch splash: hidden in a normal browser tab, shown only when the app is
+   installed and opened from the Home Screen (display-mode: standalone).
+   The phone's own splash can't be customised, so this one follows it. */
+#splash {
+	display: none;
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100dvh;
+	z-index: 1000;
+	background-color: #211410;
+	align-items: center;
+	justify-content: center;
+	opacity: 1;
+	transition: opacity 0.3s;
+}
+
+#splash.hide {
+	opacity: 0;
+}
+
+#splash img {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+}
+
+@media (display-mode: standalone) {
+	#splash {
+		display: flex;
+	}
+}
+
 </style>
 
 <body onload="loadpage()">
+
+<!-- LAUNCH SPLASH -->
+
+<div id="splash" onclick="hide_splash()">
+	<img src="images/gui/splash.jpg?v=107">
+</div>
+
+<script>
+var splash_start=Date.now();
+var splash_gone=false;
+
+// Fades the splash out, then removes it. Safe to call more than once (tap,
+// the minimum-time timer and the maximum-time timer can all land here).
+function hide_splash() {
+	var splash=document.getElementById("splash");
+	if(splash_gone || !splash) return;
+	splash_gone=true;
+	splash.classList.add("hide");
+	setTimeout(function() { splash.style.display="none"; },300);
+}
+
+// Shown until the page has loaded, but never less than 0.8 s (so it doesn't
+// flash) and never more than 1.5 s (so a slow load can't trap the user).
+window.addEventListener("load",function() {
+	setTimeout(hide_splash,Math.max(0,800-(Date.now()-splash_start)));
+});
+setTimeout(hide_splash,1500);
+</script>
 
 
 <!-- OPTIONS-->
@@ -746,11 +808,11 @@ function loadpage() {
 	<!--<div class="title">HeroQuest Dice Roller</div>-->
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=106">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=107">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.06)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.07)</div>
 
 	<div class="combatdice">
 		<div class="griddice6">
