@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.17
+Current version: v1.18
 
 ## Build Planner
 
@@ -29,9 +29,16 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q14 | Housekeeping pass (Planner #16, #19 and #23) | **Not yet authorized.** One pass, no visible change. **Files:** delete the 43 unused files in `images/dice/` (all `*_move_*` files and the non-blank `*_combat_*` faces), keeping the five `*_combat_blank.png` files the page uses; delete the 12 unused gargoyle files in `icons/` (step #6: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`; step #3: the four `-s3` files; step #1: the four `-s1` files), keeping the four `-hq` files. Before deleting, `grep` every filename in `index.html`, `sw.js` and `manifest.webmanifest` to confirm none is referenced. The old files stay in git history if the gargoyle or the face art is ever wanted back. Phones that already loaded the app may keep orphaned copies in their cache (under 100 KB, harmless). **CSS:** merge the duplicated `.panel` and `.dieimg` rules into one block each, delete the empty `.diebox {}` rule (the class stays on the elements) and the unused `.title` rule. Update the comments that mention the duplicates. Verify: before/after screenshots pixel-identical (default, Settings open, all 10 style and symbol combinations, after rolls with a fixed seed), 0 JS errors, no 404s in the network log. **Not included:** renaming the five blank dice PNGs to clearer names, since that touches code (`show_combat` and the HTML `src` attributes). Say so before authorizing if you want it added. *(Grouping and exclusions are Claude's choices. Change before authorizing if wanted.)* | v1.18 |
 
 ## Build Log
+
+### v1.18 (2026-12-05)
+
+- [x] Housekeeping pass (Q14, Planner #16, #19 and #23), no visible change. Deleted 43 unused files in `images/dice/` (every `*_move_*` file and the non-blank `*_combat_*` faces), leaving the five `*_combat_blank.png` files, and 12 unused gargoyle files in `icons/` (step #6 plain names, the four `-s3` and the four `-s1` files), leaving the four `-hq` files. Before deleting, every filename was searched in `index.html`, `sw.js` and `manifest.webmanifest`: only the five blank PNGs and the four `-hq` icons are referenced. The deleted files stay in git history.
+- [x] `index.html` CSS: merged the duplicated `.panel` and `.dieimg` rules into one block each (all properties kept), deleted the empty `.diebox {}` rule (the class stays on the elements) and the unused `.title` rule, and updated the comments that described the duplicates. Version buster `?v=118` on all five references (checked with `grep`), label v1.18.
+- Verification: headless Chromium at 360x640, fixed random seed, v1.17 (relabelled v1.18) against v1.18. 12 scenes: default, Settings open, and all 10 style and symbol combinations after ROLL BOTH and ROLL MOVE. 0 JS errors and 0 failed or 404 requests in every scene. The same code run twice against itself already differs by up to 2 out of 255 on a few pixels (render noise), and the new build never differs by more than that (its `tfh_new` scene matched the baseline exactly on a second run). So: identical to the eye, nothing missing.
+- Not changed on purpose: the five blank dice PNGs keep their names (renaming touches code). Old icon copies may linger in a phone's service worker cache (under 100 KB, harmless).
+- Needs a real-device check: open the installed app once and confirm the icon and the launch splash still look right, and play a few rolls.
 
 ### v1.17 (2026-12-05)
 

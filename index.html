@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=117">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=117">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=117">
+<link rel="manifest" href="manifest.webmanifest?v=118">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=118">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=118">
 </head>
 
 <!-- STYLE -->
@@ -18,8 +18,8 @@
 }
 
 /* Main play area. Laid out at a fixed width of 420px; fit_screen() then scales
-   the whole panel to fit the screen. A second .panel rule further down adds
-   position: fixed and transform-origin. */
+   the whole panel from its top-left corner to fit the screen and sets its
+   left/top offsets. */
 .panel {
 	float: left;
 	text-align: center;
@@ -28,14 +28,8 @@
 	background-size: 100% 100%;
 	width: 420px;
 	background-color: black;
-}
-
-/* Not used by any element at the moment. */
-.title {
-	font-size: 250%;
-	font-weight: bold;
-	text-align: center;
-	padding: 10px;
+	position: fixed;
+	transform-origin: top left;
 }
 
 .midtitle {
@@ -104,17 +98,14 @@
    justify-content: center;
 }
 
-/* Cell around one die. Empty rule; the class name is only a marker. */
-.diebox {
-}
-
 /* One die: the blank die PNG is set as its background and the face SVG is its
-   src (see DICE : ARTWORK). A second .dieimg rule further down adds the
-   pointer cursor and tap highlight. */
+   src (see DICE : ARTWORK). */
 .dieimg {
 	width: 72px;
 	height: 72px;
 	background-size: 100% 100%;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
 }
 
 .dicelabel {
@@ -178,21 +169,8 @@ body {
 	background-color: black;
 }
 
-/* Second .panel rule (see the first one above): fixed position, scaled from
-   its top-left corner. fit_screen() sets the scale and the left/top offsets. */
-.panel {
-	position: fixed;
-	transform-origin: top left;
-}
-
 .sidecell {
 	grid-row: span 2;
-}
-
-/* Second .dieimg rule (see the first one above): tap behaviour. */
-.dieimg {
-	cursor: pointer;
-	-webkit-tap-highlight-color: transparent;
 }
 
 /* Marks the dice count that is currently chosen (toggled by select_count()). */
@@ -282,7 +260,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=117">
+	<img src="images/gui/splash.jpg?v=118">
 </div>
 
 <script>
@@ -1030,11 +1008,11 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=117">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=118">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.17)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.18)</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. -->
 	<div class="combatdice">
