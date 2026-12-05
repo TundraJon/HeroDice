@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.11
+Current version: v1.12
 
 ## Build Planner
 
@@ -25,7 +25,6 @@ For later consideration. Not ready to build.
 | 17 | Decelerating roll timing | Dice currently flip through a fixed face sequence at a flat 100ms (combat) or 75ms (move) per step, and every die starts and lands together. Proposed: one shared roll-animation helper used by all three `resolveDie*` functions, with delays that grow each step (about 50, 70, 100, 150, 230ms), a small random stagger per die so they land one after another, and shuffled flicker faces. Keep the `animid` cancel guard. Possible add-ons, each needing separate approval: tumble/hop/squash CSS motion, vibrate on landing (see #11), a clack sound per face change. Risk: total roll gets a bit longer (about 600-700ms), which may feel slow with six dice. *(Added by Claude. Change before authorizing if wanted.)* |
 | 18 | Save all sounds for offline | Found while building Q7: the service worker only saves files the page has actually requested, and sounds load when first played (`new Audio(...)` in the sfx functions). Offline, a roll sound plays only if it was already played once online; an unsaved one fails silently with a console error (seen: `dice_roll3.mp3`). Fix idea: add the 8 `sounds/*.mp3` URLs to the first-visit list the page sends to the worker (and keep them in the worker's save list), so all sounds are available offline from the first visit. *(Added by Claude. Change before authorizing if wanted.)* |
 | 19 | Clean up old icon files | Delete the unused gargoyle icon files in `icons/`: step #6 (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`), step #3 (the four `-s3` files) and step #1 (the four `-s1` files), 12 files in all. Kept for now in case the gargoyle is wanted back (Jon liked it, but chose the full HeroQuest icon in v1.10 as a trial). The live set is the four `-hq` files. Users who already loaded the app may also hold orphaned old icon copies in their service worker cache (under 100 KB, harmless). *(Added by Claude. Change before authorizing if wanted.)* |
-| 20 | Catch audio `play()` failures | Found while investigating #15: `sfx_dice`, `sfx_shake` and `sfx_reset` call `sfx.play()` without handling the promise it returns, so any failure (autoplay blocked, or a sound file missing offline, see #18) throws an unhandled error in the console. Harmless to play, but noisy, and it would hide real errors in testing. Fix idea: `sfx.play().catch(function() {})` in the three functions, or one shared `play_sound(file)` helper they all call. *(Added by Claude. Change before authorizing if wanted.)* |
 
 ## Build Queue
 
@@ -35,6 +34,15 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.12 (2026-12-05)
+
+- [x] Catch audio `play()` failures (Planner #20): new helper `sfx_play(sfx)` calls `sfx.play()` and swallows a rejected promise (autoplay blocked, or a sound file that can't be loaded, e.g. never played online and then used offline). It checks that `play()` returned a promise first, so browsers that return nothing don't break.
+- [x] `sfx_dice`, `sfx_shake` and `sfx_reset` now call `sfx_play(sfx)` instead of `sfx.play()`. The sounds, their files and the `sound` flag are unchanged.
+- [x] Version buster bumped to `?v=112` on all five references, checked with `grep`. Updated version label to v1.12.
+- Verification: headless Chromium driving the real page, compared with v1.11. Expected vs actual (unhandled page errors): sound triggered with no user gesture (real autoplay block) went from 1 to 0; sound files blocked from loading, then ROLL HERO, went from 2 to 0; with `play()` mocked to succeed, ROLL HERO and CLEAR ALL still play `dice_shake.mp3`, `dice_roll3.mp3`, `dice_reset.mp3` in the same order; with `play()` mocked to return nothing there are no errors. My first autoplay test was invalid (Playwright's `evaluate` counts as a user gesture), so it was redone with an init script. Rolls drawing dice were checked in earlier builds and the roll code is untouched.
+- Still true (Planner #18): a sound never played online is silent offline. It no longer throws an error, but the sound is still missing.
+- Needs a real-device check: sounds still play on rolls, shake and CLEAR ALL on the installed app, and the app still works with the phone on silent or with sound blocked.
 
 ### v1.11 (2026-12-05)
 

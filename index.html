@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=111">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=111">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=111">
+<link rel="manifest" href="manifest.webmanifest?v=112">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=112">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=112">
 </head>
 
 <!-- STYLE -->
@@ -260,7 +260,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=111">
+	<img src="images/gui/splash.jpg?v=112">
 </div>
 
 <script>
@@ -302,27 +302,39 @@ var dicecount={combatdice:3, monsterdice:2, movedice:2};
 
 <script>
 
+// Plays a sound and swallows the failure. In modern browsers play() returns a
+// promise that rejects when autoplay is blocked or the file can't be loaded
+// (for example a sound never played online, then used offline). Nothing useful
+// can be done about either, and left unhandled each one is a console error that
+// hides real problems. Older browsers return nothing, hence the check.
+function sfx_play(sfx) {
+	var played=sfx.play();
+	if(played!==undefined) {
+		played.catch(function() {});
+	}
+}
+
 function sfx_dice(number) {
 	if(number>6) {
 		number=6;
 	}
 	var sfx = new Audio("sounds/dice_roll"+number+".mp3");
 	if(sound==true) {
-		sfx.play();
+		sfx_play(sfx);
 	}
 }
 
 function sfx_shake() {
 	var sfx = new Audio("sounds/dice_shake.mp3");
 	if(sound==true) {
-		sfx.play();
+		sfx_play(sfx);
 	}
 }
 
 function sfx_reset() {
 	var sfx = new Audio("sounds/dice_reset.mp3");
 	if(sound==true) {
-		sfx.play();
+		sfx_play(sfx);
 	}
 }
 
@@ -812,11 +824,11 @@ function loadpage() {
 	<!--<div class="title">HeroQuest Dice Roller</div>-->
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=111">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=112">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.11)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.12)</div>
 
 	<div class="combatdice">
 		<div class="griddice6">
