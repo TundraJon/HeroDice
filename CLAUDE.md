@@ -32,5 +32,6 @@
 
 ## App facts
 - Cache not showing? Incognito or `?v=N`.
+- Version buster: manifest, icon, logo and splash references in `index.html` end with `?v=<version without the dot>` (v1.06 = `?v=106`). Every build changes all of them at once to the new version; mixed numbers are a bug. `grep` to confirm before pushing. A new file reference gets the same number. Never put `?v=` on `sw.js` (browsers re-check it themselves). `sw.js` is network-first and prunes old copies, so its cache name never needs a bump.
 - Wrap `localStorage`/IndexedDB in try/catch.
 - Bottom UI: `position: fixed`, `dvh`, not `100vh`.
