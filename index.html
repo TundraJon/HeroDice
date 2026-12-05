@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=118">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=118">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=118">
+<link rel="manifest" href="manifest.webmanifest?v=119">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=119">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=119">
 </head>
 
 <!-- STYLE -->
@@ -106,6 +106,35 @@
 	background-size: 100% 100%;
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
+}
+
+/* Dice above the selected count are dimmed (see mark_unused()). */
+.dieimg.unused {
+	opacity: 0.35;
+}
+
+/* Skull and shield totals under the Hero and Monster dice (see update_totals()).
+   visibility: hidden keeps the space until a die has landed, so nothing jumps. */
+.totals {
+	height: 20px;
+	line-height: 20px;
+	font-weight: bold;
+	visibility: hidden;
+}
+
+.totalicon {
+	width: 18px;
+	height: 18px;
+	margin-left: 10px;
+	vertical-align: middle;
+}
+
+.totalicon:first-child {
+	margin-left: 0;
+}
+
+.totals span {
+	margin-left: 3px;
 }
 
 .dicelabel {
@@ -260,7 +289,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=118">
+	<img src="images/gui/splash.jpg?v=119">
 </div>
 
 <script>
@@ -507,6 +536,56 @@ function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+// Each die <img> remembers the face it landed on in a property called result
+// (set when its flip animation ends, null while it flips or after a reset).
+// side is "combatdice", "monsterdice" or "movedice"; the die ids are the same
+// word with "die" in place of "dice" (combatdie1 and so on).
+
+// Dims the dice numbered above the selected count. A die rolled by tapping it
+// is undimmed by resolveDie* and stays that way until the next count change or
+// reset.
+function mark_unused(side) {
+	var prefix=side.replace("dice","die");
+	var buttons=(side=="movedice")?2:6;
+	for (let i=1; i<=buttons; i++) {
+		document.getElementById(prefix+i).classList.toggle("unused",i>dicecount[side]);
+	}
+}
+
+// Fills the skull / hero shield / monster shield line under a Hero or Monster
+// group by counting the faces its dice have landed on. Dice still flipping have
+// no result yet, so a total never shows a face the player hasn't seen. The line
+// stays hidden until at least one die has landed.
+function update_totals(side) {
+	var prefix=side.replace("dice","die");
+	var box=prefix.replace("die","totals");
+	var count={skull:0, shield:0, monster:0};
+	var landed=0;
+	for (let i=1; i<=6; i++) {
+		var face=document.getElementById(prefix+i).result;
+		if(face in count) {
+			count[face]++;
+			landed++;
+		}
+	}
+	document.getElementById(box+"_skull").textContent=count.skull;
+	document.getElementById(box+"_shield").textContent=count.shield;
+	document.getElementById(box+"_monster").textContent=count.monster;
+	document.getElementById(box).style.visibility=landed?"visible":"hidden";
+}
+
+// End of every reset_*dice(): forgets the landed faces, dims by count, and
+// empties the totals.
+function clear_results(side) {
+	var prefix=side.replace("dice","die");
+	var buttons=(side=="movedice")?2:6;
+	for (let i=1; i<=buttons; i++) {
+		document.getElementById(prefix+i).result=null;
+	}
+	mark_unused(side);
+	if(side!="movedice") update_totals(side);
+}
+
 // Blanks all six Hero dice and cancels anything in flight for them. The counter
 // bump cancels a roll still waiting out its shake. Each die's animid bump
 // cancels a flip animation still running on it (see resolveDieCombat). The ids
@@ -526,6 +605,7 @@ function reset_combatdice() {
 	show_combat(combatdie4,dicestyle_hero,symbols_hero,"blank");
 	show_combat(combatdie5,dicestyle_hero,symbols_hero,"blank");
 	show_combat(combatdie6,dicestyle_hero,symbols_hero,"blank");
+	clear_results("combatdice");
 }
 
 // Same as reset_combatdice() for the six Monster dice.
@@ -543,6 +623,7 @@ function reset_monsterdice() {
 	show_combat(monsterdie4,dicestyle_monster,symbols_monster,"blank");
 	show_combat(monsterdie5,dicestyle_monster,symbols_monster,"blank");
 	show_combat(monsterdie6,dicestyle_monster,symbols_monster,"blank");
+	clear_results("monsterdice");
 }
 
 // Same as reset_combatdice() for the two Move dice.
@@ -552,6 +633,7 @@ function reset_movedice() {
 	movedie2.animid=(movedie2.animid||0)+1;
 	show_move(movedie1,dicestyle_move,"blank");
 	show_move(movedie2,dicestyle_move,"blank");
+	clear_results("movedice");
 }
 
 // CLEAR ALL button: plays the clear sound, then blanks all three groups.
@@ -743,6 +825,9 @@ function roll_movediesingle(dienumber) {
 // of this die ends the old animation instead of letting it overwrite the new face.
 async function resolveDieCombat(image,face) {
 	var animid=image.animid=(image.animid||0)+1;
+	image.result=null;
+	image.classList.remove("unused");
+	update_totals("combatdice");
 	show_combat(image,dicestyle_hero,symbols_hero,"blank");
 	await sleep(100);
 	if(animid!=image.animid) return;
@@ -759,11 +844,16 @@ async function resolveDieCombat(image,face) {
 	await sleep(100);
 	if(animid!=image.animid) return;
 	show_combat(image,dicestyle_hero,symbols_hero,face);
+	image.result=face;
+	update_totals("combatdice");
 }
 
 // Same as resolveDieCombat() with the Monster style and symbols.
 async function resolveDieMonster(image,face) {
 	var animid=image.animid=(image.animid||0)+1;
+	image.result=null;
+	image.classList.remove("unused");
+	update_totals("monsterdice");
 	show_combat(image,dicestyle_monster,symbols_monster,"blank");
 	await sleep(100);
 	if(animid!=image.animid) return;
@@ -780,12 +870,15 @@ async function resolveDieMonster(image,face) {
 	await sleep(100);
 	if(animid!=image.animid) return;
 	show_combat(image,dicestyle_monster,symbols_monster,face);
+	image.result=face;
+	update_totals("monsterdice");
 }
 
 // Flip animation for a Move die: faces 4, 2, 6, 5, 1, 3 at 75 ms each, then the
 // real result. Same animid check as resolveDieCombat().
 async function resolveDieMove(image,face) {
 	var animid=image.animid=(image.animid||0)+1;
+	image.classList.remove("unused");
 	show_move(image,dicestyle_move,4);
 	await sleep(75);
 	if(animid!=image.animid) return;
@@ -857,6 +950,7 @@ function select_count(side,number) {
 	for (let i=1; i<=buttons; i++) {
 		document.getElementById(side+"roll"+i).classList.toggle("selected",i==number);
 	}
+	mark_unused(side);
 	save_settings();
 }
 
@@ -1008,13 +1102,13 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=118">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=119">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.18)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.19)</div>
 
-	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. -->
+	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under them is filled in by update_totals(). -->
 	<div class="combatdice">
 		<div class="griddice6">
 			<div class="dielabel sidecell">
@@ -1048,9 +1142,14 @@ function loadpage() {
 				<img id="combatdie6" class="dieimg" src="images/dice/hq21_combat_blank.png" onclick="roll_combatdiesingle(6)">
 			</div>
 		</div>
+		<div class="totals" id="combattotals">
+			<svg class="totalicon"><use href="#classic-skull"/></svg><span id="combattotals_skull">0</span>
+			<svg class="totalicon"><use href="#classic-hero-shield"/></svg><span id="combattotals_shield">0</span>
+			<svg class="totalicon"><use href="#classic-monster-shield"/></svg><span id="combattotals_monster">0</span>
+		</div>
 	</div>
 
-	<!-- MONSTER dice: same layout and behaviour as the Hero group. -->
+	<!-- MONSTER dice: same layout, totals and behaviour as the Hero group. -->
 	<div class="monsterdice">
 		<div class="griddice6">
 			<div class="dielabel sidecell">
@@ -1083,6 +1182,11 @@ function loadpage() {
 			<div class="diebox">
 				<img id="monsterdie6" class="dieimg" src="images/dice/hq21_combat_blank.png" onclick="roll_monsterdiesingle(6)">
 			</div>
+		</div>
+		<div class="totals" id="monstertotals">
+			<svg class="totalicon"><use href="#classic-skull"/></svg><span id="monstertotals_skull">0</span>
+			<svg class="totalicon"><use href="#classic-hero-shield"/></svg><span id="monstertotals_shield">0</span>
+			<svg class="totalicon"><use href="#classic-monster-shield"/></svg><span id="monstertotals_monster">0</span>
 		</div>
 	</div>
 

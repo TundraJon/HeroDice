@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.18
+Current version: v1.19
 
 ## Build Planner
 
@@ -26,9 +26,16 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q15 | Gray out unused dice and skull / shield totals (Planner #12 and #13) | **Not yet authorized.** Two Planner items in one build. **Gray out:** dice numbered above the selected count (Hero, Monster and Move) are dimmed (about 35% opacity, no layout change). Changing the count re-dims; CLEAR ALL and style changes reset to the count. A dimmed die can still be tapped: it rolls as today and stays undimmed until the next count change or clear. **Totals:** one line under the Hero dice and one under the Monster dice, each showing three counts with small icons: skulls, hero shields (white) and monster shields (black). Icons are the Classic symbols from the hidden sheet via `<use>`, so no new artwork. Counts update only when a die lands (never during its flip, so nothing is spoiled), include single-die rerolls, and the line is empty (space kept, so nothing jumps) until a die has landed. Mechanism: each die records its landed face as a property on its `<img>`, cleared at the start of its flip and on reset; the totals just count those. The line adds about 20px per group, so `fit_screen()` shrinks the panel a few percent. Move dice get no totals. Verify: seeded rolls with totals checked against the landed faces, single-die reroll, count change, CLEAR ALL, style and symbol change mid-roll, 0 JS errors, screenshots at 360x640, 320x568 and a landscape size. Real-device check: legibility of the icons and dimming at arm's length. *(Showing all three counts per side instead of only the "relevant" one, the icon choice and the dim level are Claude's choices. Change before authorizing if wanted.)* | v1.19 |
 
 ## Build Log
+
+### v1.19 (2026-12-05)
+
+- [x] Gray out unused dice and skull / shield totals (Q15, Planner #12 and #13). `index.html`: new helpers `mark_unused(side)`, `update_totals(side)` and `clear_results(side)`. Each die `<img>` now records the face it landed on in a `result` property (set when its flip ends, null while flipping or after a reset). `resolveDieCombat`, `resolveDieMonster` and `resolveDieMove` undim the die when it starts; the two combat ones also clear and set `result` and call `update_totals`. Every `reset_*dice()` ends with `clear_results()`, and `select_count()` calls `mark_unused()`.
+- [x] HTML and CSS: a totals line under the Hero dice (`combattotals`) and the Monster dice (`monstertotals`), each with skull, hero shield and monster shield icons (Classic symbols from the hidden sheet via `<use>`) and a count; new `.totals`, `.totalicon` and `.dieimg.unused` (35% opacity) rules. The line keeps its 20px of space while hidden. Version buster `?v=119` on all five references (checked with `grep`), label v1.19.
+- Verification: real app in headless Chromium. Default dimming (Hero 4-6, Monster 3-6, Move none); totals hidden until a die lands and while dice flip; totals equal the landed faces for Hero and Monster rolls; tapping a dimmed die undims it and adds it to the totals once it lands; single-die reroll recounts; changing the count re-dims (landed totals stay); CLEAR ALL, a style change mid-roll and a symbol change clear results and totals; Move dims by count too. 0 JS errors. Panel fits at 360x640, 320x568 and 800x400. Q13 settings test re-run: all pass. Screenshots checked.
+- Not changed on purpose: Move dice have no totals; a die counted in the totals stays counted if the count is lowered afterwards (it dims but keeps its face).
+- Needs a real-device check: whether the 18px icons are readable at arm's length (they are small, and the hero and monster shield icons look alike at that size), and whether the dimming is clear but not distracting.
 
 ### v1.18 (2026-12-05)
 
