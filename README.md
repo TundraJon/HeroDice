@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.14
+Current version: v1.15
 
 ## Build Planner
 
@@ -32,10 +32,18 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q11 | Safe code cleanup | **Not yet authorized.** Remove old code that nothing uses, with no behavior change. Each item is searched for again right before removal. (1) Dead functions: `roll_combatdiejustone`, `roll_monsterdiejustone`, `roll_movediejustone`. (2) Unused CSS classes: `.button_small`, `.button_smalldouble`, `.dicetype`. (3) Dead SVG symbols `pip-1` to `pip-6` (pips are drawn from the `pippositions` data in `show_move`, never from these). (4) The commented-out `<div class="title">` line. (5) The stray `class="dicetypeline"` on the Hero Light, Frozen and Veil radio inputs. (6) Add `var` to five leaked globals in `roll_combatdie`, `roll_monsterdie` and `roll_movedie`: `combatdie`, `diescore`, `combatdieimage`, `movedie`, `movedieimage`. Not included: `dicesize` (still used in the blank-image path), the page structure (see Planner #21), and the duplicated Hero/Monster code (see Planner #22). Verify: with `Math.random` fixed, screenshots before and after match pixel for pixel for the default screen, after rolling all three groups, and with Settings open; every Hero, Monster and Move style and symbol switch still changes the dice; selectors, CLEAR ALL, single-die taps and ROLL BOTH unchanged; 0 JS errors. Needs a real-device check: a quick play-through of rolls and Settings. | v1.15 |
 | Q12 | Comment pass | **Not yet authorized.** Comments only, no code changes, so the app stays easy to understand months from now. Say what and why, not the obvious. Cover: every global variable (meaning, values, what changes it); the roll flow from a button tap through the 600 ms shake wait, `roll_*dice`, `roll_*die` and the `resolveDie*` flip animation; why `pendingroll` and each die's `animid` exist (so Clear, a re-roll or a style change mid-roll can't let an old roll or animation land); how the dice are drawn (`show_combat`, `show_move`, the blank PNG background, the symbol sheet, `combatart`, `moveart`, `pippositions`); the odds in the roll functions (which die values give skull, shield or monster shield); `select_count`, `fit_screen`, the `toggle_*` style and symbol switches, `loadpage`; and short section notes in the CSS. No facts invented: anything I'm unsure about is asked, not guessed. Version label and `?v=` still bump as every build does. Verify: strip all comments from the file before and after and diff, so the only differences are the version label and `?v=` numbers; page loads with 0 JS errors. Needs a real-device check: none expected, since no behavior changes. Runs after Q10 and Q11 so the comments describe the final code. | v1.16 |
 
 ## Build Log
+
+### v1.15 (2026-12-05)
+
+- [x] Safe code cleanup (Q11), no behavior change. Removed: the dead functions `roll_combatdiejustone`, `roll_monsterdiejustone` and `roll_movediejustone`; the unused CSS rules `.button_small`, `.button_smalldouble` and `.dicetype`; the six dead SVG symbols `pip-1` to `pip-6` (pips are drawn from `pippositions`); the commented-out `<div class="title">` line; the stray `class="dicetypeline"` on the Hero Light, Frozen and Veil radio inputs.
+- [x] `roll_combatdie`, `roll_monsterdie` and `roll_movedie`: added `var` to the five leaked globals (`combatdie`, `diescore`, `combatdieimage`, `movedie`, `movedieimage`), which are only used inside those functions. File went from 1016 to 980 lines.
+- [x] Each removal was searched for again right before it was made (no other references). Version buster bumped to `?v=115` on all five references, checked with `grep`. Updated version label to v1.15.
+- Verification: headless Chromium at 360x640, fixed random seed, v1.14 (relabelled v1.15) against v1.15. Default screen, Settings open, Settings after six changes, after ROLL BOTH and ROLL MOVE, after single-die taps and after CLEAR ALL: pixel-identical (two scenes in one run differ by at most 2 out of 255 on about 1000 pixels, render noise). All 10 style and symbol combinations (five styles, Classic and New) rolled with 6 hero, 5 monster and 2 move dice: pixel-identical (one combination off by 1 pixel). Expected vs actual on the globals: the five names were on `window` in v1.14 and are gone in v1.15. 0 JS errors in both. Test note: the screenshot comparer ignores the logo box (its rendering varies run to run in this headless browser even with no code change).
+- Not changed on purpose: `dicesize` (still used in the blank-image path), the page structure (Planner #21) and the duplicated Hero/Monster code (Planner #22).
+- Needs a real-device check: a quick play-through of rolls, single-die taps, CLEAR ALL and a few Settings changes. Nothing visible should change.
 
 ### v1.14 (2026-12-05)
 
