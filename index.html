@@ -2,6 +2,10 @@
 <head>
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#211410">
+<link rel="manifest" href="manifest.webmanifest?v=106">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=106">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png?v=106">
 </head>
 
 <!-- STYLE -->
@@ -742,11 +746,11 @@ function loadpage() {
 	<!--<div class="title">HeroQuest Dice Roller</div>-->
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=106">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.05)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.06)</div>
 
 	<div class="combatdice">
 		<div class="griddice6">
@@ -888,6 +892,36 @@ function loadpage() {
 </div>
 
 <!-- DISPLAY : END -->
+
+<!-- OFFLINE / INSTALL : SERVICE WORKER -->
+
+<script>
+// Registers sw.js (see sw.js for the caching strategy). Wrapped so an
+// unsupported or failed registration changes nothing about the app.
+try {
+	if ("serviceWorker" in navigator) {
+		window.addEventListener("load", function() {
+			var wasControlled=!!navigator.serviceWorker.controller;
+			navigator.serviceWorker.register("sw.js")
+				.then(function() { return navigator.serviceWorker.ready; })
+				.then(function(reg) {
+					// First visit: this page finished loading before the worker was
+					// active, so none of its files passed through it. Hand it the list
+					// of what loaded so it can save them for offline use now.
+					if(!wasControlled && reg.active) {
+						var urls=[location.origin+location.pathname].concat(
+							performance.getEntriesByType("resource")
+								.map(function(e) { return e.name; })
+								.filter(function(n) { return n.indexOf(location.origin)===0; })
+						);
+						reg.active.postMessage({type:"cache-urls", urls:urls});
+					}
+				})
+				.catch(function() {});
+		});
+	}
+} catch(e) {}
+</script>
 
 </body>
 </html>
