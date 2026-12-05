@@ -1,7 +1,7 @@
 # Rules
 
 ## Replies
-- Max 200 words: done, worked?, user's next step.
+- Word limits (token budget): builds 100, suggestions/enhancements 150, info Jon asks for 200. Build reply: done, worked?, next step. No chatter between tool calls.
 - Decisions: 3 options max, context, my pick.
 
 ## Standing rule
