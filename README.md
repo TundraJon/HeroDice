@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.08
+Current version: v1.09
 
 ## Build Planner
 
@@ -25,7 +25,7 @@ For later consideration. Not ready to build.
 | 16 | Clean up unused dice PNGs | Delete the 43 unused files in images/dice/ (all `*_move_*` files and the non-blank `*_combat_*` faces) when ready. Kept for now as color reference for the code-drawn dice. Keep the five `*_combat_blank.png` files, which the page still uses. Also consider renaming those five dice background files to something clearer (the code references them in `show_combat` and the HTML `src` attributes, so a rename means updating both). *(Added by Claude. Change before authorizing if wanted.)* |
 | 17 | Decelerating roll timing | Dice currently flip through a fixed face sequence at a flat 100ms (combat) or 75ms (move) per step, and every die starts and lands together. Proposed: one shared roll-animation helper used by all three `resolveDie*` functions, with delays that grow each step (about 50, 70, 100, 150, 230ms), a small random stagger per die so they land one after another, and shuffled flicker faces. Keep the `animid` cancel guard. Possible add-ons, each needing separate approval: tumble/hop/squash CSS motion, vibrate on landing (see #11), a clack sound per face change. Risk: total roll gets a bit longer (about 600-700ms), which may feel slow with six dice. *(Added by Claude. Change before authorizing if wanted.)* |
 | 18 | Save all sounds for offline | Found while building Q7: the service worker only saves files the page has actually requested, and sounds load when first played (`new Audio(...)` in the sfx functions). Offline, a roll sound plays only if it was already played once online; an unsaved one fails silently with a console error (seen: `dice_roll3.mp3`). Fix idea: add the 8 `sounds/*.mp3` URLs to the first-visit list the page sends to the worker (and keep them in the worker's save list), so all sounds are available offline from the first visit. *(Added by Claude. Change before authorizing if wanted.)* |
-| 19 | Clean up old icon files | Delete the four unused step #6 icons in `icons/` (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`), replaced in v1.08 by the `-s3` files. Kept for now in case step #6 is wanted back. Users who already loaded the app may also hold one orphaned old icon copy in their service worker cache (about 80 KB, harmless). *(Added by Claude. Change before authorizing if wanted.)* |
+| 19 | Clean up old icon files | Delete the unused icon files in `icons/`: the step #6 set (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`, replaced in v1.08) and the step #3 set (`icon-192-s3.png`, `icon-512-s3.png`, `icon-maskable-512-s3.png`, `apple-touch-icon-180-s3.png`, replaced in v1.09). Kept for now in case either is wanted back. The live set is the `-s1` files. Users who already loaded the app may also hold orphaned old icon copies in their service worker cache (under 100 KB, harmless). *(Added by Claude. Change before authorizing if wanted.)* |
 
 ## Build Queue
 
@@ -35,6 +35,15 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.09 (2026-12-05)
+
+- [x] Install icon changed from gargoyle step #3 (art at 114%) to step #1 (art at 108%). Jon found the wing tips barely visible at step #3 on the phone, so this goes back to the fit that keeps the wings inside Android's safe zone.
+- [x] New files (new names, because manifest icons can't carry `?v=`): `icons/icon-192-s1.png`, `icons/icon-512-s1.png`, `icons/icon-maskable-512-s1.png`, `icons/apple-touch-icon-180-s1.png`. The step #6 and step #3 files are left in place for later cleanup (Planner #19).
+- [x] `manifest.webmanifest`: the three icon entries point at the `-s1` files.
+- [x] `index.html`: icon and apple-touch-icon links point at the `-s1` files. Version buster bumped to `?v=109` on all five references (manifest, icon, apple-touch-icon, logo, splash), checked with `grep`. Updated version label to v1.09.
+- Verification: headless Chromium against a local server under `/HeroDice/`. Manifest parses with no errors, the browser's installability check reports none, all three manifest icons and both page-linked icons return 200 PNG, files are 192, 512, 512 and 180 px, version label shows v1.09, no 4xx/5xx, 0 new JS errors (the load-time `play()` error is the known Planner #15 item). Icon checked by eye: both wing tips fully visible with margin.
+- Needs a real-device check: uninstall and reinstall (Android) or remove and re-add to the Home Screen (iOS) to see the new icon, then confirm the wings are fully visible in the circle crop.
 
 ### v1.08 (2026-12-05)
 
