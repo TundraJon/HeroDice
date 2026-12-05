@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=116">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=116">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=116">
+<link rel="manifest" href="manifest.webmanifest?v=117">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=117">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=117">
 </head>
 
 <!-- STYLE -->
@@ -282,7 +282,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=116">
+	<img src="images/gui/splash.jpg?v=117">
 </div>
 
 <script>
@@ -311,8 +311,8 @@ setTimeout(hide_splash,1500);
 <!-- OPTIONS-->
 
 <script>
-// Master sound switch. Every sfx_* function checks it before playing. There is
-// no on/off control for it in the app yet.
+// Master sound switch. Every sfx_* function checks it before playing. Set from
+// the Sound radios in Settings by toggle_sound().
 var sound=true;
 // Suffix on the blank die PNG file name
 // (images/dice/<style>_combat_blank<dicesize>.png). Currently empty, so the
@@ -503,16 +503,19 @@ function show_move(image,style,face) {
 function toggle_symbols_hero() {
 	symbols_hero=document.getElementById('symbols_hero_classic').checked?"classic":"new";
 	reset_combatdice();
+	save_settings();
 }
 
 function toggle_symbols_move() {
 	symbols_move=document.getElementById('symbols_move_new').checked?"new":"classic";
 	reset_movedice();
+	save_settings();
 }
 
 function toggle_symbols_monster() {
 	symbols_monster=document.getElementById('symbols_monster_classic').checked?"classic":"new";
 	reset_monsterdice();
+	save_settings();
 }
 
 </script>
@@ -598,6 +601,7 @@ function toggle_dice_hero() {
 		dicestyle_hero="hq21";
 	}
 	reset_combatdice();
+	save_settings();
 }
 
 function toggle_dice_monster() {
@@ -613,6 +617,7 @@ function toggle_dice_monster() {
 		dicestyle_monster="hq21";
 	}
 	reset_monsterdice();
+	save_settings();
 }
 
 function toggle_dice_move() {
@@ -628,6 +633,7 @@ function toggle_dice_move() {
 		dicestyle_move="hq21";
 	}
 	reset_movedice();
+	save_settings();
 }
 
 // ROLL FLOW
@@ -873,6 +879,7 @@ function select_count(side,number) {
 	for (let i=1; i<=buttons; i++) {
 		document.getElementById(side+"roll"+i).classList.toggle("selected",i==number);
 	}
+	save_settings();
 }
 
 // Scales the panel so all of it fits the screen at any size or orientation (the
@@ -894,19 +901,89 @@ function toggle_settings() {
 
 </script>
 
+<!-- SETTINGS : SAVE AND RESTORE -->
+
+<script>
+
+// The Settings choices (die styles, symbol sets, dice counts and sound) are kept
+// in localStorage as one JSON object, so they survive closing the app. Dice
+// faces are not saved: the app always opens with blank dice.
+var settings_key="herodice-settings";
+var settings_styles=["hq21","fl","tfh","veil","jod"];
+var settings_symbols=["new","classic"];
+var settings_maxcount={combatdice:6, monsterdice:6, movedice:2};
+
+// Called after every change (the toggle_* functions and select_count). Storage
+// can be blocked or full, so a failed save is ignored and nothing is remembered.
+function save_settings() {
+	try {
+		localStorage.setItem(settings_key,JSON.stringify({
+			style:{hero:dicestyle_hero, monster:dicestyle_monster, move:dicestyle_move},
+			symbols:{hero:symbols_hero, monster:symbols_monster, move:symbols_move},
+			count:{combatdice:dicecount.combatdice, monsterdice:dicecount.monsterdice, movedice:dicecount.movedice},
+			sound:sound
+		}));
+	} catch(e) {}
+}
+
+// Called first thing in loadpage(). It only ticks the saved radios and sets
+// dicecount; loadpage() then runs the usual toggle_* functions, which read the
+// radios and apply them. Every value is checked against its allowed list, so a
+// damaged or old save is skipped and that setting keeps its default.
+function load_settings() {
+	var saved;
+	try {
+		saved=JSON.parse(localStorage.getItem(settings_key));
+	} catch(e) {
+		return;
+	}
+	if(!saved || typeof saved!="object") return;
+	var sides=["hero","monster","move"];
+	for (let i=0; i<sides.length; i++) {
+		var style=saved.style && saved.style[sides[i]];
+		if(settings_styles.indexOf(style)>=0) {
+			// The Jungle radio's id says "jungle" but its style key is "jod"
+			document.getElementById("dice_"+sides[i]+"_"+(style=="jod"?"jungle":style)).checked=true;
+		}
+		var symbolset=saved.symbols && saved.symbols[sides[i]];
+		if(settings_symbols.indexOf(symbolset)>=0) {
+			document.getElementById("symbols_"+sides[i]+"_"+symbolset).checked=true;
+		}
+	}
+	for (var side in settings_maxcount) {
+		var number=saved.count && saved.count[side];
+		if(Number.isInteger(number) && number>=1 && number<=settings_maxcount[side]) {
+			dicecount[side]=number;
+		}
+	}
+	if(saved.sound===false) {
+		document.getElementById("sound_off").checked=true;
+	}
+}
+
+// Sound On / Off radios in Settings. Turning sound off only stops new sounds.
+function toggle_sound() {
+	sound=document.getElementById('sound_on').checked;
+	save_settings();
+}
+
+</script>
+
 <!-- PAGE : ONLOAD -->
 
 <script>
-// Runs once from <body onload>. Reads the Settings radios into the style and
-// symbol variables, blanks the dice, highlights the default dice counts and fits
+// Runs once from <body onload>. Restores the saved settings (load_settings()),
+// reads the Settings radios into the style, symbol and sound variables, blanks the dice, highlights the default dice counts and fits
 // the panel to the screen. fit_screen() then re-runs on every window resize.
 function loadpage() {
+	load_settings();
 	toggle_dice_hero();
 	toggle_dice_monster();
 	toggle_dice_move();
 	toggle_symbols_hero();
 	toggle_symbols_monster();
 	toggle_symbols_move();
+	toggle_sound();
 	// Same as reset_dice() but without its sound: an installed Android app is
 	// allowed to autoplay, so the clear sound would play on every launch.
 	reset_combatdice();
@@ -953,11 +1030,11 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=116">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=117">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.16)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.17)</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. -->
 	<div class="combatdice">
@@ -1058,7 +1135,7 @@ function loadpage() {
 		<button id="opensettings" class="button_med" onclick="toggle_settings()">&#9881; SETTINGS</button>
 	</div>
 
-	<!-- Settings box, hidden until toggle_settings(). The radio ids are read by toggle_dice_*() and toggle_symbols_*(). -->
+	<!-- Settings box, hidden until toggle_settings(). The radio ids are read by toggle_dice_*(), toggle_symbols_*() and toggle_sound(), and restored by load_settings(). -->
 	<div id="settings" class="settings">
 		<div class="midtitle">Dice Style</div>
 		<div class="settingsgrid">
@@ -1095,6 +1172,11 @@ function loadpage() {
 				<div class="dicetypelinenarrow"><label><input type="radio" name="symbols_move" id="symbols_move_new" onclick="toggle_symbols_move()"> New</label></div>
 				<div class="dicetypelinenarrow"><label><input type="radio" name="symbols_move" id="symbols_move_classic" onclick="toggle_symbols_move()" checked> Classic</label></div>
 			</div>
+		</div>
+		<div>
+			<div class="dicetypelineheader">Sound:</div>
+			<div class="dicetypeline"><label><input type="radio" name="sound" id="sound_on" onclick="toggle_sound()" checked> On</label></div>
+			<div class="dicetypeline"><label><input type="radio" name="sound" id="sound_off" onclick="toggle_sound()"> Off</label></div>
 		</div>
 		<button id="closesettings" class="button_med" onclick="toggle_settings()">CLOSE</button>
 	</div>

@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.16
+Current version: v1.17
 
 ## Build Planner
 
@@ -29,10 +29,17 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q13 | Mute button and remember settings (Planner #7 and #10) | **Not yet authorized.** Two Planner items in one build. **Mute:** a Sound row in the Settings box (two radios, On and Off, same label style as the other options), default On, setting the existing `sound` variable, which every `sfx_*` function already checks. Muting stops new sounds only. It lives in Settings, not on the main screen, because the bottom row is already full at three buttons. **Remember settings:** save the three dice styles, three symbol sets, three dice counts and the sound choice in `localStorage` under one key (`herodice-settings`, JSON), written whenever one of them changes and read at the top of `loadpage()`, before it applies the radios and highlights the counts. Every saved value is checked against its allowed list (style keys, `new` / `classic`, counts 1-6 or 1-2, on / off) and anything unrecognised is ignored, so a bad or old save falls back to the defaults. All storage access in try/catch, so blocked or full storage just means nothing is remembered. Dice faces are not saved: the app still opens with blank dice. No reset button. Verify: change everything, reload, all restored and the radios match; corrupt saved value; storage blocked; 0 JS errors; mute silences all four sounds (shake, roll, single-die tap, clear) and unmute brings them back. Real-device check: close and reopen the installed app, and mute at the table. *(Where the mute control lives and the storage key are Claude's choices. Change before authorizing if wanted.)* | v1.17 |
 | Q14 | Housekeeping pass (Planner #16, #19 and #23) | **Not yet authorized.** One pass, no visible change. **Files:** delete the 43 unused files in `images/dice/` (all `*_move_*` files and the non-blank `*_combat_*` faces), keeping the five `*_combat_blank.png` files the page uses; delete the 12 unused gargoyle files in `icons/` (step #6: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`; step #3: the four `-s3` files; step #1: the four `-s1` files), keeping the four `-hq` files. Before deleting, `grep` every filename in `index.html`, `sw.js` and `manifest.webmanifest` to confirm none is referenced. The old files stay in git history if the gargoyle or the face art is ever wanted back. Phones that already loaded the app may keep orphaned copies in their cache (under 100 KB, harmless). **CSS:** merge the duplicated `.panel` and `.dieimg` rules into one block each, delete the empty `.diebox {}` rule (the class stays on the elements) and the unused `.title` rule. Update the comments that mention the duplicates. Verify: before/after screenshots pixel-identical (default, Settings open, all 10 style and symbol combinations, after rolls with a fixed seed), 0 JS errors, no 404s in the network log. **Not included:** renaming the five blank dice PNGs to clearer names, since that touches code (`show_combat` and the HTML `src` attributes). Say so before authorizing if you want it added. *(Grouping and exclusions are Claude's choices. Change before authorizing if wanted.)* | v1.18 |
 
 ## Build Log
+
+### v1.17 (2026-12-05)
+
+- [x] Mute button and remember settings (Q13, Planner #7 and #10). `index.html`: new Sound On / Off radios at the bottom of the Settings box (`sound_on`, `sound_off`), read by the new `toggle_sound()`, which sets the existing `sound` variable (default On). New SETTINGS : SAVE AND RESTORE section with `save_settings()`, `load_settings()` and `toggle_sound()`. Settings are saved as one JSON object under `localStorage` key `herodice-settings`: three die styles, three symbol sets, three dice counts and the sound choice.
+- [x] `save_settings()` is called at the end of `toggle_dice_hero/monster/move`, `toggle_symbols_hero/monster/move` and `select_count`. `loadpage()` now calls `load_settings()` first (it only ticks the saved radios and sets `dicecount`) and `toggle_sound()` after the symbol toggles. Every saved value is checked against its allowed list, so a bad save keeps the defaults. All storage access is in try/catch. Updated the comments for `sound`, `loadpage` and the Settings box. Version buster `?v=117` on all five references (checked with `grep`), label v1.17.
+- Verification: real app in headless Chromium at 360x640. Defaults on first load; changed every setting, reloaded, and styles, symbols, counts, highlighted count buttons, radios and sound all came back; five corrupt or odd saved values (not JSON, null, array, wrong types, out-of-range counts) all fell back to defaults with 0 JS errors; storage blocked (get and set both throw): settings still change and nothing errors; sound on: shake, roll, single-die tap and clear all play, sound off: zero plays across ROLL HERO, a single-die tap, ROLL MOVE, ROLL BOTH and CLEAR ALL, sound back on: plays again. Screenshot of Settings shows the Sound row fits in the box.
+- Not changed on purpose: no reset-to-defaults button, dice faces are not saved. Muting does not cut a sound already playing.
+- Needs a real-device check: mute at the table and confirm it is silent; change a few settings, fully close and reopen the installed app, and confirm they stuck. Android and iOS both.
 
 ### v1.16 (2026-12-05)
 
