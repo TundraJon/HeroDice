@@ -3,18 +3,23 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=115">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=115">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=115">
+<link rel="manifest" href="manifest.webmanifest?v=116">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=116">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=116">
 </head>
 
 <!-- STYLE -->
 
 <style>
+/* Fonts. No web fonts are loaded (the app has to work offline), so the device
+   uses the first name in this list that it has installed. */
 * {
 	font-family: "Carter Sans W01", "Carter Sans Pro", "Oldrichium ITC Pro", "Gaze", "Times New Roman", Times, serif;
 }
 
+/* Main play area. Laid out at a fixed width of 420px; fit_screen() then scales
+   the whole panel to fit the screen. A second .panel rule further down adds
+   position: fixed and transform-origin. */
 .panel {
 	float: left;
 	text-align: center;
@@ -25,6 +30,7 @@
 	background-color: black;
 }
 
+/* Not used by any element at the moment. */
 .title {
 	font-size: 250%;
 	font-weight: bold;
@@ -43,6 +49,9 @@
 	padding-bottom: 20px;
 }
 
+/* Buttons. _med: the bottom row (ROLL BOTH, CLEAR ALL, SETTINGS) and CLOSE.
+   _tiny: the dice count selectors (1-6, or 1-2 for Move). _side (further down):
+   the ROLL HERO / ROLL MONSTER / ROLL MOVE buttons. */
 .button_med {
 	width: 100px;
 	font-weight: bold;
@@ -58,6 +67,10 @@
 	font-family: "Times New Roman", Times, serif;
 }
 
+/* Dice grids. Each group is a 100px side cell (label, count buttons, roll
+   button) followed by 80px die cells. griddice6: six dice, three per row over
+   two rows, with the side cell spanning both rows (.sidecell). griddice2: the
+   two Move dice in a single row. */
 .griddice6 {
 	display: grid;
 	grid-template-columns: 100px 80px 80px 80px;
@@ -74,6 +87,7 @@
    justify-content: center;
 }
 
+/* Count selector buttons inside the side cell: 3 x 2 for Hero and Monster, 2 x 1 for Move. */
 .gridbutton6 {
 	display: grid;
 	grid-template-columns: 32px 32px 32px;
@@ -90,9 +104,13 @@
    justify-content: center;
 }
 
+/* Cell around one die. Empty rule; the class name is only a marker. */
 .diebox {
 }
 
+/* One die: the blank die PNG is set as its background and the face SVG is its
+   src (see DICE : ARTWORK). A second .dieimg rule further down adds the
+   pointer cursor and tap highlight. */
 .dieimg {
 	width: 72px;
 	height: 72px;
@@ -118,6 +136,7 @@
 	text-align: center;
 }
 
+/* Settings rows and headers. The "narrow" versions (smaller indent) are used in the Move column. */
 .dicetypeline {
 	text-align: left;
 	text-indent: 10px;
@@ -152,12 +171,15 @@
 	padding: 10px;
 }
 
+/* No page scrolling: the panel is scaled to fit the screen instead (fit_screen()). */
 body {
 	margin: 0;
 	overflow: hidden;
 	background-color: black;
 }
 
+/* Second .panel rule (see the first one above): fixed position, scaled from
+   its top-left corner. fit_screen() sets the scale and the left/top offsets. */
 .panel {
 	position: fixed;
 	transform-origin: top left;
@@ -167,16 +189,19 @@ body {
 	grid-row: span 2;
 }
 
+/* Second .dieimg rule (see the first one above): tap behaviour. */
 .dieimg {
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 }
 
+/* Marks the dice count that is currently chosen (toggled by select_count()). */
 .button_tiny.selected {
 	background-color: #8b0000;
 	color: white;
 }
 
+/* ROLL HERO / ROLL MONSTER / ROLL MOVE, one per side cell. */
 .button_side {
 	width: 98px;
 	height: 30px;
@@ -185,6 +210,7 @@ body {
 	padding: 0;
 }
 
+/* Settings box. Hidden until toggle_settings() shows it, then sits over the dice. */
 .settings {
 	display: none;
 	position: absolute;
@@ -208,6 +234,7 @@ body {
 	-webkit-tap-highlight-color: transparent;
 }
 
+/* Settings columns: Hero, Monster, Move. */
 .settingsgrid {
 	display: grid;
 	grid-template-columns: 1fr 1fr 1fr;
@@ -255,7 +282,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=115">
+	<img src="images/gui/splash.jpg?v=116">
 </div>
 
 <script>
@@ -284,12 +311,27 @@ setTimeout(hide_splash,1500);
 <!-- OPTIONS-->
 
 <script>
+// Master sound switch. Every sfx_* function checks it before playing. There is
+// no on/off control for it in the app yet.
 var sound=true;
+// Suffix on the blank die PNG file name
+// (images/dice/<style>_combat_blank<dicesize>.png). Currently empty, so the
+// plain file name is used.
 var dicesize="";
+// Chosen die style for each group: a key of combatart / moveart (hq21, fl, tfh,
+// veil, jod). Set from the Settings radios by toggle_dice_*().
 var dicestyle_hero="hq21";
 var dicestyle_monster="hq21";
 var dicestyle_move="hq21";
+// Roll counters, one per dice group. A ROLL button takes the next number from
+// its counter, waits out the 600 ms shake, and only rolls if the counter still
+// holds that number. reset_*dice() (CLEAR ALL, a style or symbol change, and
+// the start of every roll) also bumps the counter, so a roll still waiting
+// can't land on dice that were cleared or restyled in the meantime. Pressing
+// ROLL again takes a new number too, so only the last press rolls.
 var pendingroll={combat:0, monster:0, move:0};
+// How many dice each ROLL button rolls. Changed by the count selector buttons
+// through select_count().
 var dicecount={combatdice:3, monsterdice:2, movedice:2};
 </script>
 
@@ -309,6 +351,9 @@ function sfx_play(sfx) {
 	}
 }
 
+// Dice roll sound. There is one file per dice count (dice_roll1.mp3 to
+// dice_roll6.mp3) so the sound matches how many dice are rolled; larger counts
+// use the 6 file. A new Audio object is made on every call, so sounds can overlap.
 function sfx_dice(number) {
 	if(number>6) {
 		number=6;
@@ -319,6 +364,7 @@ function sfx_dice(number) {
 	}
 }
 
+// Plays when a ROLL button is pressed, before the dice change.
 function sfx_shake() {
 	var sfx = new Audio("sounds/dice_shake.mp3");
 	if(sound==true) {
@@ -326,6 +372,7 @@ function sfx_shake() {
 	}
 }
 
+// Plays for CLEAR ALL (reset_dice()).
 function sfx_reset() {
 	var sfx = new Audio("sounds/dice_reset.mp3");
 	if(sound==true) {
@@ -339,10 +386,27 @@ function sfx_reset() {
 
 <script>
 
+// HOW A DIE FACE IS DRAWN
+// Each die is an <img>. Its CSS background is the blank die PNG for the chosen
+// style (images/dice/<style>_combat_blank.png) and its src is a generated SVG
+// data URL holding only the face symbol on a transparent background, so the
+// symbol sits on top of the PNG. Move dice have no background PNG: show_move()
+// draws the whole die (shape, shading and pips) as the SVG.
+// The symbols live in the hidden SVG sheets at the bottom of the page (DICE :
+// SYMBOLS and DICE : MOVEMENT NUMERALS). They are copied into each generated SVG
+// as text, because an <img> data URL can't see the page's own SVG.
+//
+// Symbol set per group: "new" or "classic". For Move, "new" draws a numeral
+// instead of pips.
 var symbols_hero="new";
 var symbols_monster="new";
 var symbols_move="classic";
 
+// Combat die faces. combatart[style][face], where face is "skull", "shield"
+// (hero shield) or "monster" (monster shield). Each entry holds the symbol
+// colour and, for each symbol set ("new" / "classic"), [id of the symbol in the
+// hidden sheet, transform that sizes and positions it on the 150 x 150 face].
+// Style keys: hq21 = Core, fl = Light, tfh = Frozen, veil = Veil, jod = Jungle.
 var combatart={
 	hq21: {"skull": {"color": "#1e1e1e", "new": ["new-skull", "translate(1.763 1.483) scale(0.571)"], "classic": ["classic-skull", "translate(4.192 5.206) scale(0.550)"]}, "shield": {"color": "#292929", "new": ["new-hero-shield", "translate(2.744 9.251) scale(0.555)"], "classic": ["classic-hero-shield", "translate(-4.013 2.285) scale(0.607)"]}, "monster": {"color": "#2b2b2b", "new": ["new-monster", "translate(1.939 1.586) scale(0.572)"], "classic": ["classic-monster-shield", "translate(-0.809 -0.028) scale(0.588)"]}},
 	fl: {"skull": {"color": "#c8ad43", "new": ["new-skull", "translate(-11.261 -13.520) scale(0.676)"], "classic": ["classic-skull", "translate(-7.469 -8.200) scale(0.643)"]}, "shield": {"color": "#ceb244", "new": ["new-hero-shield", "translate(-8.786 -8.405) scale(0.650)"], "classic": ["classic-hero-shield", "translate(-16.697 -16.560) scale(0.711)"]}, "monster": {"color": "#c8ad43", "new": ["new-monster", "translate(-1.766 -3.031) scale(0.594)"], "classic": ["classic-monster-shield", "translate(-3.750 -3.840) scale(0.604)"]}},
@@ -351,6 +415,9 @@ var combatart={
 	jod: {"skull": {"color": "#7d203e", "new": ["new-skull", "translate(-13.148 -14.540) scale(0.686)"], "classic": ["classic-skull", "translate(-9.299 -9.141) scale(0.653)"]}, "shield": {"color": "#7d203e", "new": ["new-hero-shield", "translate(-10.458 -10.069) scale(0.663)"], "classic": ["classic-hero-shield", "translate(-18.528 -18.388) scale(0.725)"]}, "monster": {"color": "#7d203e", "new": ["new-monster", "translate(-5.870 -6.907) scale(0.631)"], "classic": ["classic-monster-shield", "translate(-8.082 -7.870) scale(0.643)"]}}
 };
 
+// Move die colours per style (same keys as combatart). edge: outline. rim: side
+// shading. top / mid / low: the three stops of the top-to-bottom gradient.
+// pip: pip and numeral colour.
 var moveart={
 	hq21: {"edge": "#3b0606", "rim": "#7c0a0a", "top": "#9e4545", "mid": "#9a0c0c", "low": "#6a0808", "pip": "#ffffff"},
 	fl: {"edge": "#8a8a8a", "rim": "#ededed", "top": "#dedede", "mid": "#e8e8e8", "low": "#f0f0f0", "pip": "#cc0000"},
@@ -359,6 +426,7 @@ var moveart={
 	jod: {"edge": "#0b2a10", "rim": "#12421b", "top": "#4f9a5b", "mid": "#1f7a2e", "low": "#145a20", "pip": "#ffffff"}
 };
 
+// Pip centres on the 256 x 256 move die, indexed by face value (0 = no pips).
 var pippositions=[
 	[],
 	[[128,128]],
@@ -369,10 +437,17 @@ var pippositions=[
 	[[64,64],[64,128],[64,192],[192,64],[192,128],[192,192]]
 ];
 
+// Wraps SVG markup in a data URL for an <img> src. size is the viewBox: 150 for
+// combat faces, 256 for move dice. Either way the SVG is 256 x 256 and the
+// <img> scales it to its CSS size.
 function svg_source(size,body) {
 	return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 '+size+' '+size+'">'+body+'</svg>');
 }
 
+// Draws one combat face (face: "blank", "skull", "shield" or "monster"). Blank
+// is just the background PNG with an empty SVG on top. Otherwise the symbol is
+// copied out of the hidden sheet as text and its currentColor is replaced with
+// the style's colour, since a data URL image can't inherit CSS from the page.
 function show_combat(image,style,symbolset,face) {
 	var body="";
 	if(face!="blank") {
@@ -384,10 +459,15 @@ function show_combat(image,style,symbolset,face) {
 	image.src=svg_source(150,body);
 }
 
+// Draws one move die completely in SVG (face: "blank" or 1-6): the octagon, its
+// shading, then either pips or, when symbols_move is "new", a Pirata One numeral.
 function show_move(image,style,face) {
 	var c=moveart[style];
+	// Octagon outline of the die, reused for the fill, the side shading and the edge.
 	var shape="M38.4 6H217.6L250 38.4V217.6L217.6 250H38.4L6 217.6V38.4Z";
+	// Shadow colour under the pips and numerals: dark red for Light, grey for the rest.
 	var shade=(style=="fl")?"#6e0000":"#a6a6a6";
+	// Gradients: v = top-to-bottom body, h = side shading, s = gloss across the top.
 	var body='<defs>'
 		+'<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset=".08" stop-color="'+c.top+'"/><stop offset=".45" stop-color="'+c.mid+'"/><stop offset=".92" stop-color="'+c.low+'"/></linearGradient>'
 		+'<linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+c.rim+'" stop-opacity=".95"/><stop offset=".3" stop-color="'+c.rim+'" stop-opacity="0"/><stop offset=".72" stop-color="'+c.rim+'" stop-opacity="0"/><stop offset="1" stop-color="'+c.rim+'" stop-opacity=".95"/></linearGradient>'
@@ -395,6 +475,9 @@ function show_move(image,style,face) {
 		+'</defs>'
 		+'<path d="'+shape+'" fill="url(#v)"/><path d="'+shape+'" fill="url(#h)"/><path d="M52 14H204L230 40Q128 62 26 40Z" fill="url(#s)"/>'
 		+'<path d="'+shape+'" fill="none" stroke="'+c.edge+'" stroke-width="4.5" stroke-linejoin="round"/>';
+	// Numeral mode ("new"): the glyph is drawn twice. First in the shadow colour,
+	// then in the pip colour shifted 5px right and 4px down and masked by the
+	// unshifted glyph, which leaves a sliver of shadow along its upper-left edge.
 	var numeral=(symbols_move=="new" && face!="blank");
 	if(numeral) {
 		var glyph=document.getElementById("pirata-"+face).innerHTML;
@@ -402,9 +485,11 @@ function show_move(image,style,face) {
 		body+='<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">'+glyph.replace(/currentColor/g,"#fff")+'</mask>'
 			+base+'<g mask="url(#m)"><g transform="translate(5 4)">'+glyph.replace(/currentColor/g,c.pip)+'</g></g>';
 	}
+	// Pip positions. None for a blank die, or when a numeral is drawn instead.
 	var pips=pippositions[(face=="blank" || numeral)?0:face];
 	for (let i=0; i<pips.length; i++) {
 		var x=pips[i][0], y=pips[i][1];
+		// Same shadow trick as the numerals: the pip circle is shifted 5px right and 4px down and clipped to the shadow circle.
 		body+='<clipPath id="p'+i+'"><circle cx="'+x+'" cy="'+y+'" r="28"/></clipPath>'
 			+'<circle cx="'+x+'" cy="'+y+'" r="28" fill="'+shade+'"/>'
 			+'<circle cx="'+(x+5)+'" cy="'+(y+4)+'" r="28" fill="'+c.pip+'" clip-path="url(#p'+i+')"/>';
@@ -412,6 +497,9 @@ function show_move(image,style,face) {
 	image.src=svg_source(256,body);
 }
 
+// Symbol set radios. Each one saves the choice and then blanks that group, so no
+// faces of the old set stay on screen. Hero and Monster read their "classic"
+// radio; Move reads its "new" one.
 function toggle_symbols_hero() {
 	symbols_hero=document.getElementById('symbols_hero_classic').checked?"classic":"new";
 	reset_combatdice();
@@ -433,10 +521,16 @@ function toggle_symbols_monster() {
 
 <script>
 
+// Pause for async functions: await sleep(100).
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+// Blanks all six Hero dice and cancels anything in flight for them. The counter
+// bump cancels a roll still waiting out its shake. Each die's animid bump
+// cancels a flip animation still running on it (see resolveDieCombat). The ids
+// combatdie1 to combatdie6 are the <img> elements; browsers expose element ids
+// as globals, so they are used directly. Every roll starts with this call too.
 function reset_combatdice() {
 	pendingroll.combat++;
 	combatdie1.animid=(combatdie1.animid||0)+1;
@@ -453,6 +547,7 @@ function reset_combatdice() {
 	show_combat(combatdie6,dicestyle_hero,symbols_hero,"blank");
 }
 
+// Same as reset_combatdice() for the six Monster dice.
 function reset_monsterdice() {
 	pendingroll.monster++;
 	monsterdie1.animid=(monsterdie1.animid||0)+1;
@@ -469,6 +564,7 @@ function reset_monsterdice() {
 	show_combat(monsterdie6,dicestyle_monster,symbols_monster,"blank");
 }
 
+// Same as reset_combatdice() for the two Move dice.
 function reset_movedice() {
 	pendingroll.move++;
 	movedie1.animid=(movedie1.animid||0)+1;
@@ -477,6 +573,7 @@ function reset_movedice() {
 	show_move(movedie2,dicestyle_move,"blank");
 }
 
+// CLEAR ALL button: plays the clear sound, then blanks all three groups.
 function reset_dice() {
 	sfx_reset();
 	reset_combatdice();
@@ -484,6 +581,10 @@ function reset_dice() {
 	reset_movedice();
 }
 
+// Style radios. Each one maps the checked radio to a style key (the Jungle radio
+// is the "jod" key), then blanks that group so it redraws in the new style. Core
+// ("hq21") is the fallback if none of the others is checked. The Monster and
+// Move versions below work the same way.
 function toggle_dice_hero() {
 	if(document.getElementById('dice_hero_tfh').checked) {
 		dicestyle_hero="tfh";
@@ -529,6 +630,21 @@ function toggle_dice_move() {
 	reset_movedice();
 }
 
+// ROLL FLOW
+// 1. A ROLL button calls roll_*diemulti(count), which plays the shake sound and
+//    waits 600 ms. If CLEAR ALL, a style change or another press happened in
+//    the meantime (see pendingroll), it stops there.
+// 2. roll_*dice(count) blanks the group (reset_*dice), rolls dice 1 to count with
+//    roll_*die(n), and plays one dice sound for the whole batch.
+// 3. roll_*die(n) picks the result, then resolveDie*() flips the die through a
+//    few faces and settles on the result. Every flip step checks the die's
+//    animid, so a newer roll or a reset of that die ends the old animation.
+// Tapping a single die skips steps 1 and 2: roll_*diesingle(n) plays the one-die
+// sound and rolls only that die. ROLL BOTH (roll_both) runs steps 1 and 2 for
+// Hero and Monster together.
+//
+// Combat die odds: a roll of 1-6, each equally likely. 4-6 is a skull (3 in 6),
+// 2-3 a hero shield (2 in 6), 1 a monster shield (1 in 6).
 function roll_combatdie(dienumber) {
 	var combatdie="combatdie"+dienumber+"";
 	var diescore=0;
@@ -540,12 +656,14 @@ function roll_combatdie(dienumber) {
 	} else if(dieroll==1) {
 		diescore="monster";
 	} else {
+		// Never reached: dieroll is always 1 to 6.
 		diescore="blank";
 	}
 	var combatdieimage=document.getElementById(combatdie);
 	resolveDieCombat(combatdieimage,diescore);
 }
 
+// Same odds as roll_combatdie(), for the Monster group.
 function roll_monsterdie(dienumber) {
 	var combatdie="monsterdie"+dienumber+"";
 	var diescore=0;
@@ -563,6 +681,7 @@ function roll_monsterdie(dienumber) {
 	resolveDieMonster(combatdieimage,diescore);
 }
 
+// Move die: a plain 1-6, each face equally likely.
 function roll_movedie(dienumber) {
 	dienumber=parseInt(dienumber);
 	var movedie="movedie"+dienumber+"";
@@ -573,6 +692,8 @@ function roll_movedie(dienumber) {
 	resolveDieMove(movedieimage,diescore);
 }
 
+// Rolls Hero dice 1 to dicetoroll (maximum 6) after blanking the group, and
+// plays one dice sound for the whole batch.
 function roll_combatdice(dicetoroll)
 {
 	reset_combatdice();
@@ -586,6 +707,7 @@ function roll_combatdice(dicetoroll)
 	sfx_dice(dicetoroll);
 }
 
+// Same as roll_combatdice() for the Monster group.
 function roll_monsterdice(dicetoroll)
 {
 	reset_monsterdice();
@@ -599,6 +721,7 @@ function roll_monsterdice(dicetoroll)
 	sfx_dice(dicetoroll);
 }
 
+// Same for the Move group; the maximum is 2.
 function roll_movedice(dicetoroll)
 {
 	reset_movedice();
@@ -612,6 +735,9 @@ function roll_movedice(dicetoroll)
 	sfx_dice(dicetoroll);
 }
 
+// Tapping one die: plays the single-die sound and rolls just that die. The other
+// dice are left as they are, and there is no shake wait. The Monster and Move
+// versions below do the same.
 function roll_combatdiesingle(dienumber) {
 	sfx_dice(1);
 	roll_combatdie(dienumber);
@@ -627,6 +753,10 @@ function roll_movediesingle(dienumber) {
 	roll_movedie(dienumber);
 }
 
+// Flip animation for a Hero combat die: blank, skull, monster shield, skull,
+// hero shield at 100 ms each, then the real result. animid is stored on the
+// <img> and every step checks it is still the latest, so a newer roll or a reset
+// of this die ends the old animation instead of letting it overwrite the new face.
 async function resolveDieCombat(image,face) {
 	var animid=image.animid=(image.animid||0)+1;
 	show_combat(image,dicestyle_hero,symbols_hero,"blank");
@@ -647,6 +777,7 @@ async function resolveDieCombat(image,face) {
 	show_combat(image,dicestyle_hero,symbols_hero,face);
 }
 
+// Same as resolveDieCombat() with the Monster style and symbols.
 async function resolveDieMonster(image,face) {
 	var animid=image.animid=(image.animid||0)+1;
 	show_combat(image,dicestyle_monster,symbols_monster,"blank");
@@ -667,6 +798,8 @@ async function resolveDieMonster(image,face) {
 	show_combat(image,dicestyle_monster,symbols_monster,face);
 }
 
+// Flip animation for a Move die: faces 4, 2, 6, 5, 1, 3 at 75 ms each, then the
+// real result. Same animid check as resolveDieCombat().
 async function resolveDieMove(image,face) {
 	var animid=image.animid=(image.animid||0)+1;
 	show_move(image,dicestyle_move,4);
@@ -690,6 +823,9 @@ async function resolveDieMove(image,face) {
 	show_move(image,dicestyle_move,face);
 }
 
+// ROLL HERO button. Takes the next pendingroll number, plays the shake sound,
+// waits 600 ms, and only rolls if no CLEAR ALL, style change or newer press took
+// a number in the meantime.
 async function roll_combatdiemulti(dicetoroll) {
 	var rollid=++pendingroll.combat;
 	sfx_shake();
@@ -698,6 +834,7 @@ async function roll_combatdiemulti(dicetoroll) {
 	roll_combatdice(dicetoroll);
 }
 
+// ROLL MONSTER button. Same as roll_combatdiemulti().
 async function roll_monsterdiemulti(dicetoroll) {
 	var rollid=++pendingroll.monster;
 	sfx_shake();
@@ -706,6 +843,7 @@ async function roll_monsterdiemulti(dicetoroll) {
 	roll_monsterdice(dicetoroll);
 }
 
+// ROLL MOVE button. Same as roll_combatdiemulti().
 async function roll_movediemulti(dicetoroll) {
 	var rollid=++pendingroll.move;
 	sfx_shake();
@@ -714,6 +852,9 @@ async function roll_movediemulti(dicetoroll) {
 	roll_movedice(dicetoroll);
 }
 
+// ROLL BOTH button: one shake and one wait, then rolls Hero and Monster (not
+// Move). Each group has its own counter check, so a reset of one group cancels
+// only that group's roll.
 async function roll_both() {
 	var combatid=++pendingroll.combat, monsterid=++pendingroll.monster;
 	sfx_shake();
@@ -722,6 +863,9 @@ async function roll_both() {
 	if(monsterid==pendingroll.monster) roll_monsterdice(dicecount.monsterdice);
 }
 
+// Count selector buttons: remembers how many dice the ROLL button for this side
+// ("combatdice", "monsterdice" or "movedice") rolls, and highlights that button.
+// The button ids are <side>roll1, <side>roll2 and so on.
 function select_count(side,number) {
 	dicecount[side]=number;
 	// Move has only two selector buttons; Hero and Monster have six
@@ -731,6 +875,9 @@ function select_count(side,number) {
 	}
 }
 
+// Scales the panel so all of it fits the screen at any size or orientation (the
+// smaller of the width and height ratios), then centres it. Runs on load and on
+// every resize.
 function fit_screen() {
 	var panel=document.querySelector(".panel");
 	var scale=Math.min(document.documentElement.clientWidth/panel.offsetWidth, document.documentElement.clientHeight/panel.offsetHeight);
@@ -739,6 +886,7 @@ function fit_screen() {
 	panel.style.top=(document.documentElement.clientHeight-panel.offsetHeight*scale)/2+"px";
 }
 
+// SETTINGS and CLOSE buttons: shows or hides the Settings box.
 function toggle_settings() {
 	var box=document.getElementById("settings");
 	box.style.display=(box.style.display=="block")?"none":"block";
@@ -749,6 +897,9 @@ function toggle_settings() {
 <!-- PAGE : ONLOAD -->
 
 <script>
+// Runs once from <body onload>. Reads the Settings radios into the style and
+// symbol variables, blanks the dice, highlights the default dice counts and fits
+// the panel to the screen. fit_screen() then re-runs on every window resize.
 function loadpage() {
 	toggle_dice_hero();
 	toggle_dice_monster();
@@ -771,6 +922,7 @@ function loadpage() {
 
 <!-- DICE : SYMBOLS -->
 
+<!-- Hidden sheet: the Hero / Monster face symbols (skull, hero shield, monster shield) in the "classic" and "new" sets. show_combat() looks them up by id. -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
 <symbol id="classic-skull" viewBox="0 0 256 256"><g transform="scale(6.4508) translate(-162.2 -471.1)"><path fill="currentColor" fill-rule="evenodd" d="M190.72 490.85C194.89 483.12 188.46 476.74 182.04 476.76C175.97 476.77 168.64 483.42 173.88 491.29C173.42 492 172.83 493.92 172.78 494.55C173.2 495.47 175.01 496.26 175.3 497.27C175.17 498.25 174.69 500.97 174.88 501.82C174.99 502.35 177.22 504.85 177.69 504.87C186.97 505.29 186.28 505.26 187.93 503.74C188.46 503.24 189.31 502.4 189.36 501.84C189.46 500.72 189.2 498.95 189.02 497.27C189.66 496.32 191.69 494.87 191.96 494.06C191.79 493.22 191.1 491.57 190.72 490.85ZM174.83 490.96C169.39 476.68 193.37 473.56 189.71 490.42C189.58 492.63 191.21 493.2 188.75 494.78C187.78 495.4 186.95 495.11 186.78 497.08C185 497.97 180.93 499.29 177.65 497.22C177.46 496.95 177.66 496.46 177.45 496.08C177.25 495.82 176.65 495.57 176.02 495.08C174.2 494.01 174.7 494.77 174.83 490.96ZM179.12 490.49C178.67 490.4 178.31 490.28 178 490.24C177.16 489.91 176.75 490.48 176.73 491.23C176.72 491.82 176.91 492.49 177.48 493.1C179.74 495.46 180.6 493.23 180.7 492.86C180.91 492.5 181.12 492.1 181.09 491.81C181.06 491.42 180.88 491.24 180.72 491.03C180.41 490.82 179.9 490.64 179.12 490.49ZM187.9 489.92C188.53 491.09 187.52 493.08 187.14 493.31C187.09 493.52 185.66 494.05 185.24 494.13C184.53 494.04 184.29 493.15 183.93 492.81C183.42 491.77 183.47 491.55 183.82 491.24C184.54 490.83 187.61 489.5 187.9 489.92ZM181.82 494.7C182.23 494.61 182.62 494.64 182.99 494.72C183.32 495.09 183.56 495.53 183.72 496.01C183.83 496.35 181.19 496.63 181.11 496.06C181.24 495.54 181.41 495.05 181.82 494.7ZM178.15 498.41C178.73 498.37 179.21 498.45 179.64 498.59C179.64 499.36 179.63 500.1 179.44 500.48C179.32 500.43 179.2 500.31 179.08 500.24C178.76 500.08 178.3 499.78 178.24 499.53C178.18 499.16 178.17 498.78 178.15 498.41ZM180.31 499.62C181.09 499.57 181.64 499.61 182.07 499.71C182.15 500.47 182.05 500.97 181.91 501.4C181.2 501.4 180.62 501.35 180.16 501.25C180.16 500.67 180.14 500.09 180.31 499.62ZM182.78 498.8C183.14 498.61 183.62 498.55 184.17 498.56C184.57 499.44 184.51 499.81 184.39 500.11C183.88 500.28 183.36 500.33 182.8 500.23C182.68 499.65 182.71 499.2 182.78 498.8ZM185.14 498.54C185.47 498.26 186.03 498.08 186.64 497.92C186.64 499.36 186.53 499.46 186.42 499.64C185.62 499.65 185.66 500.32 185.29 500.17C185.18 499.65 185.17 499.01 185.14 498.54ZM177 499C177.59 498.96 177.78 500.7 179.06 501.83C180.15 502.01 182.6 502.07 185.38 501.81C186.12 501.74 187.26 499.16 187.53 499.07C187.77 499.57 187.87 500.55 187.84 501.34C187.35 502.15 186.65 503.16 185.97 503.72C184.07 503.95 180.45 503.78 178.73 503.76C177.99 503.16 177 502.35 176.72 501.81C176.71 500.31 176.85 499.48 177 499Z"/></g></symbol>
 <symbol id="classic-hero-shield" viewBox="0 0 256 256"><g transform="scale(6.4508) translate(-201.9 -471.1)"><path fill="currentColor" fill-rule="evenodd" d="M211.29 478.21C218.3 478.2 225.33 478.34 232.31 478.17C232.47 483.95 233.36 496.69 221.54 503.68C208.77 494.18 211.36 482.48 211.29 478.21ZM212.23 479.2C219.36 478.94 225.01 479.18 231.4 479.17C231.62 487.12 231.36 487.46 230.32 491.03C228.75 495.31 226.11 499.47 221.62 502.45C210.72 494.42 212.11 483.55 212.23 479.2ZM219.56 479.08C219.03 479.58 218.48 480.17 217.82 480.45C217.4 480.77 217.04 481.11 216.91 481.52C215.99 481.76 215.64 482.51 215.66 482.99C216.2 483.26 215.72 483.53 216.19 483.53C216.51 483.59 216.88 483.48 217.33 483.16C217.77 482.94 218.07 482.96 218.37 483.35C218.65 483.91 218.79 484.42 217.95 484.63C216.78 484.55 216.9 485.28 217.32 485.46C217.76 485.65 218.41 485.69 218.46 485.94C217.05 487.06 215.96 486.6 215.13 486.08C214.95 486.02 214.95 485.82 214.86 485.77C214.54 485.57 214.22 485.44 213.91 485.44C213.61 485.77 213.72 486.68 213.97 486.98C214.03 487.05 214.1 487.06 214.17 487.11C214.42 487.31 214.71 487.39 215.16 487.52C215.26 487.55 215.28 487.49 215.37 487.51C216.22 487.62 217.28 487.98 217.37 488.2C216.99 488.57 216.48 488.94 215.97 489.11C215.78 489.17 215.64 489.19 215.47 489.13C214.54 488.81 214.33 488.96 214.3 489.27C214.28 489.57 214.42 490.21 214.54 490.29C214.43 491.42 216.36 490.67 216.87 490.46C218.29 489.79 219.05 489.83 219.53 490.1C220.04 490.38 221.22 491.67 221.47 492.19C221.76 492.77 221.46 493.16 220.87 493.3C220.17 493.47 219.51 493.26 218.79 493.52C216.89 494.23 219.69 496.34 219.62 496.81C217.19 496.83 217.34 497.55 217.06 498.15C217.16 498.28 217.27 498.41 217.39 498.54C219.38 498.69 221.51 498.51 223.61 498.63C224.99 498.56 224.13 497.6 224.33 497.03C226.99 496.85 227.32 493.91 226.99 492.13C226.48 488.18 224.29 483.99 226.22 483.53C227.21 483.77 227.13 485.37 227.33 486.7C227.66 487.61 227.75 488.1 228.54 488.44C229.78 488.59 230.11 487.81 230 487.15C229.75 486.94 229.86 486.27 229.79 486.01C229.52 485.38 229.3 485.51 229.16 485.01C228.82 484.34 228.6 483.95 228.59 483.14C228.47 482.53 228.58 481.55 227.56 481C226.99 480.69 226.51 480.63 225.92 480.91C225.19 481.25 224.94 481.9 224.87 482.54C224.77 483.43 224.81 484.58 224.85 485.48C224.97 487.64 225.73 489.25 225.97 491.24C226.22 492.16 226.56 495.47 224.42 495.63C224.72 490.39 224.19 492.25 223.22 488.66C222.71 487 224.75 484.22 221.88 480.77C221.75 480.62 220.82 479.7 220.13 479.08C219.94 479.08 219.75 479.08 219.56 479.08Z"/></g></symbol>
@@ -785,6 +937,7 @@ function loadpage() {
 
 <!-- DICE : MOVEMENT NUMERALS (Pirata One) -->
 
+<!-- Hidden sheet: numerals 1 to 6 for the Move die when its symbols are "new". show_move() looks them up as pirata-1 to pirata-6. -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
 <symbol id="pirata-1" viewBox="0 0 256 256"><g transform="translate(104.66 214.00) scale(0.22338 -0.22338)"><path d="M180 702V167Q180 140 189.0 128.5Q198 117 220 117V89Q17 0 16 0L0 32Q8 32 19.5 39.0Q31 46 39 55Q60 79 60 128V622Q60 643 46.0 656.5Q32 670 20.0 673.5Q8 677 -11 681V703L120 770Q142 761 161.0 740.5Q180 720 180 702Z" fill="currentColor"/></g></symbol>
 <symbol id="pirata-2" viewBox="0 0 256 256"><g transform="translate(83.77 214.00) scale(0.22338 -0.22338)"><path d="M155 665V573Q155 560 154.0 553.5Q153 547 146.5 539.0Q140 531 126 526L22 486L8 500Q35 530 35 564V678Q35 684 140.5 727.0Q246 770 264.5 770.0Q283 770 315.0 725.5Q347 681 347 657V520Q347 467 288.5 361.0Q230 255 172 176L114 96Q225 98 243 98Q298 98 310 131Q321 130 326 130H332L388 49Q385 44 379.5 35.5Q374 27 354.5 13.5Q335 0 312 0H31Q10 54 10 93Q10 106 64.0 187.5Q118 269 172.5 358.5Q227 448 227 480V606Q227 650 218.5 667.5Q210 685 190.5 685.0Q171 685 155 665Z" fill="currentColor"/></g></symbol>
@@ -796,15 +949,17 @@ function loadpage() {
 
 <!-- DISPLAY : START -->
 
+<!-- The whole play area. fit_screen() scales this element to the screen. -->
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=115">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=116">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.15)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.16)</div>
 
+	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. -->
 	<div class="combatdice">
 		<div class="griddice6">
 			<div class="dielabel sidecell">
@@ -840,6 +995,7 @@ function loadpage() {
 		</div>
 	</div>
 
+	<!-- MONSTER dice: same layout and behaviour as the Hero group. -->
 	<div class="monsterdice">
 		<div class="griddice6">
 			<div class="dielabel sidecell">
@@ -875,6 +1031,7 @@ function loadpage() {
 		</div>
 	</div>
 
+	<!-- MOVE dice: two dice. They start as an empty transparent image because show_move() draws the whole die as SVG (no background PNG). -->
 	<div class="movedice">
 		<div class="griddice2">
 			<div class="dielabel">
@@ -894,12 +1051,14 @@ function loadpage() {
 		</div>
 	</div>
 
+	<!-- ROLL BOTH rolls Hero and Monster only. CLEAR ALL blanks every die. SETTINGS opens the box below. -->
 	<div class="dicecontrols">
 		<button id="rolldice" class="button_med" onclick="roll_both()">ROLL BOTH</button>
 		<button id="resetdice" class="button_med" onclick="reset_dice()">CLEAR ALL</button>
 		<button id="opensettings" class="button_med" onclick="toggle_settings()">&#9881; SETTINGS</button>
 	</div>
 
+	<!-- Settings box, hidden until toggle_settings(). The radio ids are read by toggle_dice_*() and toggle_symbols_*(). -->
 	<div id="settings" class="settings">
 		<div class="midtitle">Dice Style</div>
 		<div class="settingsgrid">

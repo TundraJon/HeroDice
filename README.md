@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.15
+Current version: v1.16
 
 ## Build Planner
 
@@ -25,6 +25,7 @@ For later consideration. Not ready to build.
 | 19 | Clean up old icon files | Delete the unused gargoyle icon files in `icons/`: step #6 (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png`), step #3 (the four `-s3` files) and step #1 (the four `-s1` files), 12 files in all. Kept for now in case the gargoyle is wanted back (Jon liked it, but chose the full HeroQuest icon in v1.10 as a trial). The live set is the four `-hq` files. Users who already loaded the app may also hold orphaned old icon copies in their service worker cache (under 100 KB, harmless). *(Added by Claude. Change before authorizing if wanted.)* |
 | 21 | Page structure fixes | The page has no `<!DOCTYPE html>` or `<html lang>`, and the `<style>` block and `<body>` sit outside a proper `<head>`/`<html>` shape, so browsers run it in quirks mode. Adding a DOCTYPE can change layout (box sizing, line heights, the fit-to-screen scaling), so it needs its own build with before/after screenshots at several screen sizes. Found in the code scan. *(Added by Claude. Change before authorizing if wanted.)* |
 | 22 | Remove duplicated Hero/Monster code | `roll_combatdie` and `roll_monsterdie`, `resolveDieCombat` and `resolveDieMonster`, `roll_combatdice` and `roll_monsterdice`, and the repeated `reset_*` lines are near copies that differ only in names and the style/symbol variables. One shared version taking the side as a parameter would cut about 100 lines and keep future changes in one place. Bigger and riskier than Q11, so its own build with full regression testing. Found in the code scan. *(Added by Claude. Change before authorizing if wanted.)* |
+| 23 | Tidy duplicate and empty CSS rules | Found during the comment pass (v1.16), not changed. `.panel` and `.dieimg` are each declared twice in the `<style>` block (the first copies hold the size and look, the later ones add position and tap behavior), `.diebox {}` is an empty rule, and `.title` is no longer used by any element. Merging the duplicates and dropping the dead rules would not change the look, but should be checked with before/after screenshots. |
 
 ## Build Queue
 
@@ -32,9 +33,16 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q12 | Comment pass | **Not yet authorized.** Comments only, no code changes, so the app stays easy to understand months from now. Say what and why, not the obvious. Cover: every global variable (meaning, values, what changes it); the roll flow from a button tap through the 600 ms shake wait, `roll_*dice`, `roll_*die` and the `resolveDie*` flip animation; why `pendingroll` and each die's `animid` exist (so Clear, a re-roll or a style change mid-roll can't let an old roll or animation land); how the dice are drawn (`show_combat`, `show_move`, the blank PNG background, the symbol sheet, `combatart`, `moveart`, `pippositions`); the odds in the roll functions (which die values give skull, shield or monster shield); `select_count`, `fit_screen`, the `toggle_*` style and symbol switches, `loadpage`; and short section notes in the CSS. No facts invented: anything I'm unsure about is asked, not guessed. Version label and `?v=` still bump as every build does. Verify: strip all comments from the file before and after and diff, so the only differences are the version label and `?v=` numbers; page loads with 0 JS errors. Needs a real-device check: none expected, since no behavior changes. Runs after Q10 and Q11 so the comments describe the final code. | v1.16 |
 
 ## Build Log
+
+### v1.16 (2026-12-05)
+
+- [x] Comment pass (Q12), comments only, no code changes. `index.html` went from 980 to 1139 lines. Added: what each global in OPTIONS and ARTWORK holds and what changes it; a "how a die face is drawn" overview (blank PNG background, generated SVG on top, hidden symbol sheets, `combatart`, `moveart`, `pippositions`, `svg_source`, `show_combat`, `show_move` including the shadow trick); a "roll flow" overview from the button tap through the 600 ms shake wait, `roll_*dice`, `roll_*die` and `resolveDie*`; why `pendingroll` and each die's `animid` exist; the combat die odds (3 in 6 skull, 2 in 6 hero shield, 1 in 6 monster shield) and the unreachable `blank` branch; the sound, reset, style, symbol, `select_count`, `fit_screen`, `toggle_settings` and `loadpage` functions; the two symbol sheets; the main HTML blocks; and short notes on the CSS rules.
+- [x] Version buster bumped to `?v=116` on all five references, checked with `grep`. Updated version label to v1.16.
+- Verification: stripped every comment line from the v1.15 file and the new file and diffed them. Identical apart from the five `?v=` numbers and the version label (the only six lines removed from the old file). Real page in headless Chromium: 0 JS errors on load, label reads v1.16, ROLL HERO, ROLL MONSTER, ROLL MOVE, CLEAR ALL and ROLL BOTH all drew faces.
+- Noticed, not changed: `.panel` and `.dieimg` each declared twice, an empty `.diebox {}`, and the unused `.title` rule. The comments mention the duplicates. Added as Planner #23. `sound` still has no on/off control in the app (Planner #7).
+- Needs a real-device check: none expected, since no code changed. A quick roll and a Settings change is enough.
 
 ### v1.15 (2026-12-05)
 
