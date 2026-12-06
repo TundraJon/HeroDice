@@ -9,7 +9,6 @@ For later consideration. Not ready to build.
 
 | # | Item | Notes |
 |---|------|-------|
-| 2 | Battle result | Hero Attacks / Monster Attacks. Shows damage or "BLOCKED!". Updates after single-die rerolls. Open question: manual switch (recommended) or set by whichever side rolls first |
 | 3 | Fluid layout | Dice sized to the screen, with a separate landscape arrangement |
 | 4 | Body Point trackers | Subtract damage automatically |
 | 5 | Attack/defense presets | For each hero and monster |
@@ -26,6 +25,7 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
+| Q19 | Battle result (Planner #2) | **Not yet authorized.** A strip between the Hero and Monster dice with a two-button switch, **Hero Attacks** and **Hero Defends** (selected one highlighted red like the count buttons; default Hero Attacks), and the result text beside it. Rules (HeroQuest): damage = attacker skulls minus defender shields, never below 0. Hero Attacks: Hero 💀 minus Monster 🛡️ (the black shields, `"monster"` faces). Hero Defends: Monster 💀 minus Hero 🛡️ (the white shields, `"shield"` faces). Both come from the same counts as the totals pills. **Text, hero-focused, exactly:** Hero Attacks: "Hero hits for N" (N above 0) or "Hero misses" (0). Hero Defends: "Hero is hit for N" (N above 0) or "Hero BLOCKS!" (0). **When shown:** only once at least one die has landed on each side (otherwise the text is blank, the switch stays), recalculated every time a die lands, including single-die rerolls, and blank again after CLEAR ALL, a style or symbol change, or a count reset. ROLL BOTH leaves the switch where it is. The chosen mode is saved with the other settings (`herodice-settings`, validated like the rest, default Hero Attacks). **Mechanism:** `update_totals()` already counts each side; it also keeps those counts (skulls, shields, landed) in one variable and calls a new `update_battle()` that reads them and the switch. A new `select_battle(mode)` handles the switch, updates the highlight, saves, and recalculates. **Layout:** a strip about 30px high between the Hero totals and the Monster group. It adds about 30px to the panel's natural height, so on a short or landscape screen the panel shrinks about 4%; on tall phones it comes out of the spread gap (`--extra`), so the Hero to Monster gap is a bit smaller there. **Verify:** forced dice for all four outcomes (hit, miss, hit on defense, block), switch toggling recalculates at once, single-die reroll updates it, hidden until both sides have landed, cleared by CLEAR ALL, mode survives a reload, a corrupt saved mode falls back to Hero Attacks, no overlaps or clipping at 412x915, 360x640, 320x568 and 800x400, 0 JS errors, screenshots. Real-device check on the Pixel 7: strip legibility, tap size of the switch, spacing. *(Switch labels and result texts are Jon's words. The strip position (Jon: "placement is fine"), colors, 30px height and the wait-for-both-sides rule are Claude's choices. Change before authorizing if wanted.)* | v1.23 |
 
 ## Build Log
 
