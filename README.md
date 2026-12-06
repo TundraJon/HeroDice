@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.30
+Current version: v1.31
 
 ## Build Planner
 
@@ -25,9 +25,16 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| 26 | Basic roller layout | **Not yet authorized.** A Settings option "Layout: Full / Basic", saved in `herodice-settings` (only `"basic"` is accepted on load, anything else is Full). Full stays the default. Basic is the existing screen with a layout class on the page (no new assets or screens): the Monster section is hidden, the "HERO" heading is removed from the Hero section, the battle strip is hidden (it needs a monster), the Hero 💀🛡️ pill stays, and the Move section stays at the bottom. The ROLL BOTH button is not shown (nothing to pair it with); the Hero side button is renamed **ROLL** instead of ROLL HERO (ROLL MOVE keeps its name so the two stay distinct), and the bottom row is just CLEAR ALL and SETTINGS. *(Added by Claude. Change before authorizing if wanted.)* Switching layouts (either way) clears every die, Hero, Monster and Move, the same way `loadpage()` does (the three `reset_*dice()` calls, without the CLEAR ALL sound), so each layout starts empty. *(Jon's call.)* `fit_screen()` is re-run on the switch so the freed height goes back into the spread. The Hero name box and Battle text options stay in Settings but have no visible effect in Basic. *(Added by Claude. Change before authorizing if wanted.)* Where the Layout radios sit in Settings is decided with a mockup at build time (Jon: no new row where one is not needed). Verify: Full unchanged from v1.29 (positions equal), Basic hides Monster, the Hero heading, the strip and ROLL BOTH, ROLL says ROLL, the Hero pill still counts, saved and restored on reload, corrupt value falls back to Full, switching either way leaves every die blank and the pills and strip empty, 0 JS errors, layout at 412x915, 360x640, 320x568 and 800x400, screenshots. | v1.31 |
+| 26 | Basic roller layout | **Not yet authorized.** A Settings option "Layout: Full / Basic", saved in `herodice-settings` (only `"basic"` is accepted on load, anything else is Full). Full stays the default. Basic is the existing screen with a layout class on the page (no new assets or screens): the Monster section is hidden, the "HERO" heading is removed from the Hero section, the battle strip is hidden (it needs a monster), the Hero 💀🛡️ pill stays, and the Move section stays at the bottom. The ROLL BOTH button is not shown (nothing to pair it with); the Hero side button is renamed **ROLL** instead of ROLL HERO (ROLL MOVE keeps its name so the two stay distinct), and the bottom row is just CLEAR ALL and SETTINGS. *(Added by Claude. Change before authorizing if wanted.)* Switching layouts (either way) clears every die, Hero, Monster and Move, the same way `loadpage()` does (the three `reset_*dice()` calls, without the CLEAR ALL sound), so each layout starts empty. *(Jon's call.)* `fit_screen()` is re-run on the switch so the freed height goes back into the spread. The Hero name box and Battle text options stay in Settings but have no visible effect in Basic. *(Added by Claude. Change before authorizing if wanted.)* Where the Layout radios sit in Settings is decided with a mockup at build time (Jon: no new row where one is not needed). Verify: Full unchanged from v1.29 (positions equal), Basic hides Monster, the Hero heading, the strip and ROLL BOTH, ROLL says ROLL, the Hero pill still counts, saved and restored on reload, corrupt value falls back to Full, switching either way leaves every die blank and the pills and strip empty, 0 JS errors, layout at 412x915, 360x640, 320x568 and 800x400, screenshots. | v1.32 |
 
 ## Build Log
+
+### v1.31 (2026-12-06)
+
+- [x] Fastest move tier: dash cloud tucked in behind the runner (from v1.30 feedback; your pick of mockup B). `index.html`, `.movesquare_icon.two`: font 38px (was 34px), the cloud glyph overlaps the runner by 0.7em (`margin-left: -0.7em`) and is layered behind him (`position: relative`, runner `z-index: 2`, cloud `z-index: 1`), so it almost touches his back foot. The pair is re-centered with `translateX(-0.106em)` (measured with a pixel check, because the cloud's drawing sits toward the right of its glyph box). Faces unchanged. Version buster `?v=131` on all five references, label v1.31.
+- Verification: real app in headless Chromium. The pixel check shows the drawing fully inside the square with room on both sides at 412, 360, 320 and 800 wide (margins within 2 device px of each other); all #25 tests re-run and pass, including every tier, alignment with the dice at 0.00px, and the chip; Q13 test passes; 0 JS errors; screenshot compared with mockup B.
+- Not changed on purpose: the other four tiers, the chip, the dice.
+- Needs a real-device check on the Pixel 7: how close the cloud sits to the runner (the overlap depends on the phone's emoji art), and that the cloud is behind him, not on top.
 
 ### v1.30 (2026-12-06)
 

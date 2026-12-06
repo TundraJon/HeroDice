@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=130">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=130">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=130">
+<link rel="manifest" href="manifest.webmanifest?v=131">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=131">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=131">
 </head>
 
 <!-- STYLE -->
@@ -145,16 +145,28 @@
 	white-space: nowrap;
 }
 
-/* Two glyphs (fastest tier): smaller, nudged left (the dash glyph's drawing sits
-   toward the right of its box, so a plain centered pair clips the cloud on the
-   right edge; measured with a pixel check), and the dash tucked in against the runner */
+/* Two glyphs (fastest tier): the dash cloud is tucked in behind the runner (the
+   second glyph overlaps the first by 0.7em, and the runner is layered on top with
+   z-index) so it almost touches his back foot. The pair is nudged left so its
+   drawing is centered in the square (the dash glyph's drawing sits toward the
+   right of its box; the shift was measured with a pixel check, and a plain
+   centered pair clips the cloud on the right edge). */
 .movesquare_icon.two {
-	font-size: 34px;
-	transform: translateX(-0.1em);
+	font-size: 38px;
+	transform: translateX(-0.106em);
+}
+
+.movesquare_icon.two span {
+	position: relative;
+}
+
+.movesquare_icon.two span:first-child {
+	z-index: 2;
 }
 
 .movesquare_icon.two span + span {
-	margin-left: -0.34em;
+	margin-left: -0.7em;
+	z-index: 1;
 }
 
 .movesquare_total {
@@ -487,7 +499,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=130">
+	<img src="images/gui/splash.jpg?v=131">
 </div>
 
 <script>
@@ -1686,7 +1698,7 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=130">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=131">
 	</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
@@ -1861,7 +1873,7 @@ function loadpage() {
 		<button id="closesettings" class="button_med" onclick="toggle_settings()">CLOSE</button>
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.30)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.31)</div>
 
 </div>
 
