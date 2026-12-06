@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.23
+Current version: v1.24
 
 ## Build Planner
 
@@ -27,6 +27,13 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.24 (2026-12-06)
+
+- [x] Fixed brown pill behind the battle math line (from v1.23 feedback: the white skull was hard to see on the parchment). `.battlemath` in `index.html` is now a pill: `width: max-content`, 20px high with a 1px border, brown gradient (`#8a6038` / `#5a3a1e` / `#3f2813`), cream text, same on every dice style. `.battlemath:empty { display: none }` so no empty pill shows. The strip stays 80px (24 + 36 + 20). Version buster `?v=124` on all five references, label v1.24.
+- Verification: real app in headless Chromium. The Q19 behavior tests still pass (0 JS errors), layout at 412x915, 360x640, 320x568 and 800x400 fits with no overlaps, and the 412x915 screenshot shows the skull clearly on the pill.
+- Not changed on purpose: the sentence, damage coloring, totals pills and spacing.
+- Needs a real-device check on the Pixel 7: the pill's brown against the parchment and the skull's visibility.
 
 ### v1.23 (2026-12-06)
 

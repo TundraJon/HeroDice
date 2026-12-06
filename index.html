@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=123">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=123">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=123">
+<link rel="manifest" href="manifest.webmanifest?v=124">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=124">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=124">
 </head>
 
 <!-- STYLE -->
@@ -174,7 +174,7 @@
 }
 
 /* Battle result strip between the Hero and Monster dice (see update_battle()).
-   Fixed heights (24 switch + 36 sentence + 18 math + 2 spare = 80px) so text
+   Fixed heights (24 switch + 36 sentence + 20 math pill = 80px) so text
    appearing or disappearing never moves anything. The sentence area holds two
    lines; only the damage figure is red. */
 .battle {
@@ -215,10 +215,29 @@
 	color: #a80000;
 }
 
+/* Fixed brown pill behind the math line (same on every dice style) so the white
+   skull emoji stays visible on the parchment. Empty = no pill. 20px with its
+   border, so the strip stays 24 + 36 + 20 = 80px. */
 .battlemath {
-	height: 18px;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: 100%;
+	height: 20px;
+	margin: 0 auto;
+	padding: 0 10px;
+	white-space: nowrap;
 	line-height: 18px;
 	font-size: 12px;
+	font-weight: bold;
+	color: #fff4dc;
+	background: linear-gradient(to bottom, #8a6038, #5a3a1e 45%, #3f2813);
+	border: 1px solid #2e1c0b;
+	border-radius: 10px;
+	box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+.battlemath:empty {
+	display: none;
 }
 
 .movedice {
@@ -366,7 +385,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=123">
+	<img src="images/gui/splash.jpg?v=124">
 </div>
 
 <script>
@@ -1454,11 +1473,11 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=123">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=124">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.23)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.24)</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
 	<div class="combatdice">
