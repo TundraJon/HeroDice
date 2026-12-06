@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=122">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=122">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=122">
+<link rel="manifest" href="manifest.webmanifest?v=123">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=123">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=123">
 </head>
 
 <!-- STYLE -->
@@ -160,7 +160,7 @@
 
 /* Spread on tall screens. fit_screen() puts the spare height into --extra and
    these rules share it out as added gaps (weights add up to 100%): title to Hero
-   12%, Hero to Monster 28%, Monster to Move 22%, the gap between the two dice
+   12%, Hero to Monster 28% (14% above and 14% below the battle strip), Monster to Move 22%, the gap between the two dice
    rows inside Hero 12% and inside Monster 12% (.griddice6 row-gap), Move to the
    bottom buttons 14% (.dicecontrols). --extra is 0 when there is no spare height. */
 .combatdice {
@@ -170,7 +170,55 @@
 
 .monsterdice {
 	text-align: center;
-	margin-top: calc(var(--extra, 0px) * 0.28);
+	margin-top: calc(var(--extra, 0px) * 0.14);
+}
+
+/* Battle result strip between the Hero and Monster dice (see update_battle()).
+   Fixed heights (24 switch + 36 sentence + 18 math + 2 spare = 80px) so text
+   appearing or disappearing never moves anything. The sentence area holds two
+   lines; only the damage figure is red. */
+.battle {
+	height: 80px;
+	margin-top: calc(4px + var(--extra, 0px) * 0.14);
+	text-align: center;
+}
+
+.battleswitch {
+	height: 24px;
+}
+
+.button_battle {
+	width: 112px;
+	height: 24px;
+	padding: 0;
+	font-size: 12px;
+	font-weight: bold;
+}
+
+.button_battle.selected {
+	background-color: #8b0000;
+	color: white;
+}
+
+.battletext {
+	height: 36px;
+	padding: 0 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 14px;
+	font-weight: bold;
+	line-height: 18px;
+}
+
+.battletext .damage {
+	color: #a80000;
+}
+
+.battlemath {
+	height: 18px;
+	line-height: 18px;
+	font-size: 12px;
 }
 
 .movedice {
@@ -318,7 +366,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=122">
+	<img src="images/gui/splash.jpg?v=123">
 </div>
 
 <script>
@@ -369,6 +417,14 @@ var pendingroll={combat:0, monster:0, move:0};
 // How many dice each ROLL button rolls. Changed by the count selector buttons
 // through select_count().
 var dicecount={combatdice:3, monsterdice:2, movedice:2};
+// Hero Attacks ("attack") or Hero Defends ("defend"): the switch in the battle
+// strip. Saved with the other settings.
+var battle_mode="attack";
+// What update_totals() last counted for each side (skulls, shields that matter for
+// that side, dice landed, dice still flipping). update_battle() reads it.
+var battle_state={combatdice:{skulls:0, shields:0, landed:0, flipping:0}, monsterdice:{skulls:0, shields:0, landed:0, flipping:0}};
+// The sentence last picked and the inputs it was picked for (see update_battle()).
+var battle_cache={key:"", parts:null};
 </script>
 
 <!-- SOUND EFFECTS -->
@@ -598,9 +654,11 @@ function update_totals(side) {
 	var prefix=side.replace("dice","die");
 	var box=prefix.replace("die","totals");
 	var shieldface=(side=="combatdice")?"shield":"monster";
-	var skulls=0, shields=0, landed=0;
+	var skulls=0, shields=0, landed=0, flipping=0;
 	for (let i=1; i<=6; i++) {
-		var face=document.getElementById(prefix+i).result;
+		var die=document.getElementById(prefix+i);
+		if(die.flipping) flipping++;
+		var face=die.result;
 		if(!face) continue;
 		landed++;
 		if(face=="skull") skulls++;
@@ -609,6 +667,9 @@ function update_totals(side) {
 	document.getElementById(box+"_skull").textContent=skulls;
 	document.getElementById(box+"_shield").textContent=shields;
 	document.getElementById(box).style.visibility=landed?"visible":"hidden";
+	// The battle result uses the same counts (see update_battle())
+	battle_state[side]={skulls:skulls, shields:shields, landed:landed, flipping:flipping};
+	update_battle();
 }
 
 // End of every reset_*dice(): forgets the landed faces, dims by count, and
@@ -617,7 +678,9 @@ function clear_results(side) {
 	var prefix=side.replace("dice","die");
 	var buttons=(side=="movedice")?2:6;
 	for (let i=1; i<=buttons; i++) {
-		document.getElementById(prefix+i).result=null;
+		var die=document.getElementById(prefix+i);
+		die.result=null;
+		die.flipping=false;
 	}
 	mark_unused(side);
 	if(side!="movedice") update_totals(side);
@@ -876,6 +939,7 @@ function roll_movediesingle(dienumber) {
 async function resolveDieCombat(image,face) {
 	var animid=image.animid=(image.animid||0)+1;
 	image.result=null;
+	image.flipping=true;
 	image.classList.remove("unused");
 	update_totals("combatdice");
 	show_combat(image,dicestyle_hero,symbols_hero,"blank");
@@ -895,6 +959,7 @@ async function resolveDieCombat(image,face) {
 	if(animid!=image.animid) return;
 	show_combat(image,dicestyle_hero,symbols_hero,face);
 	image.result=face;
+	image.flipping=false;
 	update_totals("combatdice");
 }
 
@@ -902,6 +967,7 @@ async function resolveDieCombat(image,face) {
 async function resolveDieMonster(image,face) {
 	var animid=image.animid=(image.animid||0)+1;
 	image.result=null;
+	image.flipping=true;
 	image.classList.remove("unused");
 	update_totals("monsterdice");
 	show_combat(image,dicestyle_monster,symbols_monster,"blank");
@@ -921,6 +987,7 @@ async function resolveDieMonster(image,face) {
 	if(animid!=image.animid) return;
 	show_combat(image,dicestyle_monster,symbols_monster,face);
 	image.result=face;
+	image.flipping=false;
 	update_totals("monsterdice");
 }
 
@@ -1037,6 +1104,222 @@ function toggle_settings() {
 
 </script>
 
+<!-- COMBAT NARRATION AND BATTLE RESULT -->
+
+<script>
+
+// BATTLE RESULT
+// The strip between the Hero and Monster dice describes how a fight came out, in
+// a sentence, with the sums under it. A switch picks the mode: "Hero Attacks"
+// (hero skulls against the monster's black shields) or "Hero Defends" (monster
+// skulls against the hero's white shields). Damage is skulls minus shields, never
+// below 0, as in HeroQuest. update_totals() keeps the per-side counts (see
+// battle_state) and calls update_battle() whenever a die lands, restarts or is
+// cleared. The sentences come from the outcome table below (Jon's draft): each
+// outcome has a template and eight verbs, and a verb is picked at random, never
+// one of the last two used for that outcome.
+
+const HEROQUEST_COMBAT_OUTCOMES = {
+	attack: {
+		allSkulls: { // Hero rolls 100% skulls and deals unblocked damage
+			template: "The {hero} unleashes a relentless fury and {verb} the foe for {damage}{punct}",
+			verbs: ["overwhelms","annihilates","shatters","crushes","ravages","tears into","demolishes","unmakes"] },
+		allSkullsBlocked: { // 100% skulls, the monster blocks every one
+			template: "The {hero} unleashes a maximum strike, yet the foe impossibly {verb} the blow.",
+			verbs: ["stonewalls","deflects","negates","turns aside","shrugs off","absorbs","parries","neutralizes"] },
+		noSkulls: {
+			template: "The {hero} swings and {verb}.",
+			verbs: ["misses","whiffs","falters","stumbles","overreaches","misjudges","flounders","slips"] },
+		overkillDefense: { // 0 skulls, yet the monster rolls 100% black shields (comedy: the foe dances around for no reason)
+			template: "The {hero} whiffs completely while the foe {verb}.",
+			verbs: ["performs an elaborate dance of defense","pirouettes behind a shield, guarding against nothing","does a smug little victory jig","braces dramatically against a light breeze","defends the air with total commitment","flails a shield around in a fit of unnecessary villainy","blocks an attack that never came","boogies behind the shield with great confidence"] },
+		allShields: { // skulls rolled, the monster rolls 100% black shields
+			template: "The {hero}'s strike meets an impenetrable dark guard and is {verb}.",
+			verbs: ["repelled","snuffed out","turned back","blunted","thwarted","nullified","swallowed","shrugged off"] },
+		allBlocked: {
+			template: "The {hero}'s blow is {verb}.",
+			verbs: ["parried","deflected","blocked","turned aside","absorbed","rebuffed","stopped","checked","brushed aside"] },
+		dealsDamage: {
+			light: { // 1 net skull
+				template: "The {hero} {verb} the foe for {damage}{punct}",
+				verbs: ["grazes","nicks","clips","scratches","tags","wings","cuts","jabs"] },
+			solid: { // 2 net skulls
+				template: "The {hero} {verb} the foe for {damage}{punct}",
+				verbs: ["strikes","wounds","slashes","batters","pierces","gouges","hammers","cleaves"] },
+			critical: { // 3+ net skulls
+				template: "The {hero} {verb} the foe for {damage}{punct}",
+				verbs: ["crushes","devastates","obliterates","impales","mauls","wrecks","decimates","eviscerates"] }
+		}
+	},
+	defend: {
+		allSkulls: { // monster rolls 100% skulls and breaks through
+			template: "The {hero} is caught in a ruthless onslaught and is {verb} for {damage}{punct}",
+			verbs: ["wrecked","steamrolled","trampled","pummeled","hammered","bludgeoned","overrun","mangled"] },
+		allSkullsBlocked: { // monster 100% skulls, hero blocks every one
+			template: "Against impossible odds, the {hero} stands unbroken and {verb} a full-force onslaught.",
+			verbs: ["stonewalls","defies","turns back","shuts down","negates","repels","outlasts","masters"] },
+		noSkulls: {
+			template: "The {hero} easily {verb} the attack.",
+			verbs: ["dodges","evades","ducks","sidesteps","avoids","outmaneuvers","slips past","anticipates"] },
+		overkillDefense: { // monster 0 skulls, yet hero rolls 100% white shields (comedy: the hero dances around for no reason)
+			template: "The foe whiffs entirely while the {hero} {verb}.",
+			verbs: ["performs a wild interpretive dance of defense","pirouettes behind a shield, guarding against nothing","does a frantic victory jig for no reason","braces dramatically against a light breeze","defends the air with total commitment","flails a shield around in a fit of unnecessary heroics","blocks an attack that never came","boogies behind the shield with great confidence"] },
+		allShields: { // monster rolls skulls, hero rolls 100% white shields
+			template: "The {hero} executes a flawless defense and {verb} the entire assault.",
+			verbs: ["stonewalls","denies","repels","shuts down","neutralizes","absorbs","turns back","brushes off"] },
+		allBlocked: {
+			clean: { // under 3 skulls blocked (not all defense dice)
+				template: "The {hero} {verb} the blow.",
+				verbs: ["blocks","parries","deflects","wards off","checks","turns aside","intercepts","absorbs"] },
+			heroic: { // 3+ skulls blocked (not all defense dice)
+				template: "The {hero} {verb} the assault.",
+				verbs: ["stonewalls","repels","withstands","smothers","negates","shuts down","deadens","masters"] }
+		},
+		takesDamage: {
+			light: { // 1 net skull
+				template: "The {hero} is {verb} for {damage}{punct}",
+				verbs: ["grazed","nicked","clipped","bruised","scratched","staggered","dazed","tagged"] },
+			solid: { // 2 net skulls
+				template: "The {hero} is {verb} for {damage}{punct}",
+				verbs: ["struck","wounded","battered","slashed","hammered","pierced","winded","bloodied"] },
+			critical: { // 3+ net skulls
+				template: "The {hero} is {verb} for {damage}{punct}",
+				verbs: ["crushed","overwhelmed","mauled","brutalized","floored","shattered","devastated","crippled"] }
+		}
+	}
+};
+
+function formatDamage(amount) {
+	return `${amount} ${amount === 1 ? "point" : "points"}`;
+}
+
+function resolveBucket({ mode, skulls, shields, attackDiceCount, defenseDiceCount }) {
+	const netDamage = Math.max(0, skulls - shields);
+	// The "all" cases need at least 2 dice (Q19: one die never gets "relentless fury")
+	const rolledAllSkulls = attackDiceCount >= 2 && skulls === attackDiceCount;
+	const rolledAllShields = defenseDiceCount >= 2 && shields === defenseDiceCount;
+	const branch = HEROQUEST_COMBAT_OUTCOMES[mode];
+
+	if (skulls === 0) {
+		return {
+			key: rolledAllShields ? `${mode}.overkillDefense` : `${mode}.noSkulls`,
+			bucket: rolledAllShields ? branch.overkillDefense : branch.noSkulls,
+			netDamage
+		};
+	}
+	if (netDamage === 0) {
+		if (rolledAllSkulls) return { key: `${mode}.allSkullsBlocked`, bucket: branch.allSkullsBlocked, netDamage };
+		if (rolledAllShields) return { key: `${mode}.allShields`, bucket: branch.allShields, netDamage };
+		if (mode === "defend") {
+			const heroic = skulls >= 3;
+			return {
+				key: heroic ? "defend.allBlocked.heroic" : "defend.allBlocked.clean",
+				bucket: heroic ? branch.allBlocked.heroic : branch.allBlocked.clean,
+				netDamage
+			};
+		}
+		return { key: "attack.allBlocked", bucket: branch.allBlocked, netDamage };
+	}
+	// allSkulls is "unblocked": only when the other side rolled no shields at all
+	if (rolledAllSkulls && shields === 0) return { key: `${mode}.allSkulls`, bucket: branch.allSkulls, netDamage };
+
+	const tierPrefix = mode === "attack" ? `${mode}.dealsDamage` : `${mode}.takesDamage`;
+	const damageTiers = mode === "attack" ? branch.dealsDamage : branch.takesDamage;
+	if (netDamage === 1) return { key: `${tierPrefix}.light`, bucket: damageTiers.light, netDamage };
+	if (netDamage === 2) return { key: `${tierPrefix}.solid`, bucket: damageTiers.solid, netDamage };
+	return { key: `${tierPrefix}.critical`, bucket: damageTiers.critical, netDamage };
+}
+
+// Remembers the last verbs used per bucket so consecutive rolls don't repeat one.
+function createCombatNarrator({ historySize = 2 } = {}) {
+	const recentByBucket = new Map();
+
+	function pickNonRepeatingVerb(bucketKey, verbs) {
+		if (!verbs || verbs.length === 0) return "";
+		if (verbs.length === 1) return verbs[0];
+		const maxCooldown = Math.min(historySize, verbs.length - 1);
+		const history = recentByBucket.get(bucketKey) || [];
+		const candidates = verbs.filter((v) => !history.includes(v));
+		const pool = candidates.length > 0 ? candidates : verbs;
+		const chosen = pool[Math.floor(Math.random() * pool.length)];
+		recentByBucket.set(bucketKey, [...history, chosen].slice(-maxCooldown));
+		return chosen;
+	}
+
+	return function getCombatDescription({ mode, heroName = "hero", skulls, shields, attackDiceCount, defenseDiceCount }) {
+		const { key, bucket, netDamage } = resolveBucket({ mode, skulls, shields, attackDiceCount, defenseDiceCount });
+		const verb = pickNonRepeatingVerb(key, bucket.verbs);
+		const normalizedHero = heroName.trim().toLowerCase().replace(/^the\s+/, "");
+		const punct = netDamage >= 3 ? "!" : ".";
+		// Returned in parts so update_battle() can color just the damage figure.
+		// Every template with {damage} ends with "{damage}{punct}".
+		const text = bucket.template.replace("{hero}", normalizedHero).replace("{verb}", verb);
+		const cut = text.indexOf("{damage}");
+		if (cut < 0) return { before: text, damage: "", after: "", netDamage };
+		return { before: text.slice(0, cut), damage: formatDamage(netDamage) + punct, after: "", netDamage };
+	};
+}
+
+const getCombatDescription = createCombatNarrator({ historySize: 2 });
+
+// Redraws the sentence and the math line from battle_state. The attacking side
+// comes first: with no skulls it is a result on its own (nobody defends against
+// zero hits, so the defender may never have rolled); with skulls it also needs the
+// defending side to have landed a die. Either way nothing shows while a die on
+// either side is still flipping, so a half-landed roll never reads "misses". The
+// text is cached against its inputs so a redraw with the same numbers keeps the
+// same wording; leaving the "ready" state clears the cache, so a new roll picks
+// fresh.
+function update_battle() {
+	var attackside=(battle_mode=="attack")?"combatdice":"monsterdice";
+	var defendside=(battle_mode=="attack")?"monsterdice":"combatdice";
+	var a=battle_state[attackside], d=battle_state[defendside];
+	var sentence=document.getElementById("battlesentence");
+	var math=document.getElementById("battlemath");
+	var ready=a.landed>0 && a.flipping==0 && d.flipping==0 && (a.skulls==0 || d.landed>0);
+	if(!ready) {
+		battle_cache.key="";
+		sentence.textContent="";
+		math.textContent="";
+		return;
+	}
+	var input={mode:battle_mode, skulls:a.skulls, shields:d.shields, attackDiceCount:a.landed, defenseDiceCount:d.landed};
+	var key=[input.mode,input.skulls,input.shields,input.attackDiceCount,input.defenseDiceCount].join("|");
+	if(battle_cache.key!=key) {
+		battle_cache.key=key;
+		battle_cache.parts=getCombatDescription(input);
+	}
+	var parts=battle_cache.parts;
+	sentence.textContent=parts.before;
+	if(parts.damage) {
+		var damage=document.createElement("span");
+		damage.className="damage";
+		damage.textContent=parts.damage;
+		sentence.appendChild(damage);
+	}
+	// Math line, attacker first: skulls, minus the defender's shields (left out if
+	// the defender never rolled), then the damage with 💥 when the hero deals it,
+	// 💔 when the hero takes it, or ⛔ for none. Written as escapes: \uD83D\uDC80 is
+	// the skull, \uD83D\uDEE1\uFE0F the shield, \uD83D\uDCA5 the explosion,
+	// \uD83D\uDC94 the broken heart, \u26D4 the no-entry sign, \u2212 a real minus.
+	var net=parts.netDamage;
+	math.textContent=a.skulls+"\uD83D\uDC80"
+		+((d.landed>0)?" \u2212 "+d.shields+"\uD83D\uDEE1\uFE0F":"")
+		+" = "+((net>0)?net+((battle_mode=="attack")?"\uD83D\uDCA5":"\uD83D\uDC94"):"\u26D4");
+}
+
+// Hero Attacks / Hero Defends switch: sets the mode, moves the highlight, redraws
+// and saves.
+function select_battle(mode) {
+	battle_mode=(mode=="defend")?"defend":"attack";
+	document.getElementById("battleattack").classList.toggle("selected",battle_mode=="attack");
+	document.getElementById("battledefend").classList.toggle("selected",battle_mode=="defend");
+	update_battle();
+	save_settings();
+}
+
+</script>
+
 <!-- SETTINGS : SAVE AND RESTORE -->
 
 <script>
@@ -1057,7 +1340,8 @@ function save_settings() {
 			style:{hero:dicestyle_hero, monster:dicestyle_monster, move:dicestyle_move},
 			symbols:{hero:symbols_hero, monster:symbols_monster, move:symbols_move},
 			count:{combatdice:dicecount.combatdice, monsterdice:dicecount.monsterdice, movedice:dicecount.movedice},
-			sound:sound
+			sound:sound,
+			battle:battle_mode
 		}));
 	} catch(e) {}
 }
@@ -1095,6 +1379,9 @@ function load_settings() {
 	if(saved.sound===false) {
 		document.getElementById("sound_off").checked=true;
 	}
+	if(saved.battle==="defend") {
+		battle_mode="defend";
+	}
 }
 
 // Sound On / Off radios in Settings. Turning sound off only stops new sounds.
@@ -1128,6 +1415,7 @@ function loadpage() {
 	select_count("combatdice",dicecount.combatdice);
 	select_count("monsterdice",dicecount.monsterdice);
 	select_count("movedice",dicecount.movedice);
+	select_battle(battle_mode);
 	fit_screen();
 	window.addEventListener("resize",fit_screen);
 }
@@ -1166,11 +1454,11 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=122">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=123">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.22)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.23)</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
 	<div class="combatdice">
@@ -1207,6 +1495,16 @@ function loadpage() {
 				<img id="combatdie6" class="dieimg" src="images/dice/hq21_combat_blank.png" onclick="roll_combatdiesingle(6)">
 			</div>
 		</div>
+	</div>
+
+	<!-- BATTLE RESULT: the Hero Attacks / Hero Defends switch, the sentence and the math line. Filled in by update_battle(). -->
+	<div class="battle">
+		<div class="battleswitch">
+			<button id="battleattack" class="button_battle selected" onclick="select_battle('attack')">Hero Attacks</button>
+			<button id="battledefend" class="button_battle" onclick="select_battle('defend')">Hero Defends</button>
+		</div>
+		<div class="battletext"><span id="battlesentence"></span></div>
+		<div class="battlemath" id="battlemath"></div>
 	</div>
 
 	<!-- MONSTER dice: same layout, totals (under ROLL MONSTER) and behaviour as the Hero group. -->
