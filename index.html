@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=121">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=121">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=121">
+<link rel="manifest" href="manifest.webmanifest?v=122">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=122">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=122">
 </head>
 
 <!-- STYLE -->
@@ -119,15 +119,21 @@
    so nothing jumps. The pill behind them takes the Move die colors of the chosen
    Move style (set_pill_colors() fills the --pill-* variables; the fallbacks are
    the Core colors), so the pale emoji stand out on the parchment. The 22px height
-   includes the border. */
+   includes the border. The line never wraps (a number that wrapped out of the
+   pill on a phone with wider emoji) and the pill may be wider than the side cell,
+   so it is centered with left/transform: auto margins can't center something
+   wider than its container. */
 .totals {
 	box-sizing: border-box;
-	width: fit-content;
+	width: max-content;
 	height: 22px;
-	margin: 0 auto;
-	padding: 0 8px;
+	position: relative;
+	left: 50%;
+	transform: translateX(-50%);
+	white-space: nowrap;
+	padding: 0 6px;
 	line-height: 18px;
-	font-size: 16px;
+	font-size: 15px;
 	font-weight: bold;
 	color: var(--pill-pip, #ffffff);
 	background: linear-gradient(to bottom, var(--pill-top, #9e4545), var(--pill-mid, #9a0c0c) 45%, var(--pill-low, #6a0808));
@@ -138,7 +144,11 @@
 }
 
 .totals span {
-	margin-right: 6px;
+	margin-right: 4px;
+}
+
+.totals span:last-child {
+	margin-right: 0;
 }
 
 .dicelabel {
@@ -308,7 +318,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=121">
+	<img src="images/gui/splash.jpg?v=122">
 </div>
 
 <script>
@@ -1156,11 +1166,11 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=121">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=122">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.21)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.22)</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
 	<div class="combatdice">

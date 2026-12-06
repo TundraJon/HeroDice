@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.21
+Current version: v1.22
 
 ## Build Planner
 
@@ -26,9 +26,15 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q18 | Bug fix: shield count wraps out of the totals pill | **Not yet authorized.** Found on the Pixel 7 with v1.21 (screenshot from Jon): the shield count drops onto a second line below the pill, white on the parchment, almost invisible. Cause: the pill (`.totals`, `width: fit-content`) can be no wider than the 100px side cell, and the Pixel's emoji are wider than in the headless Chromium used for testing, so the last number no longer fits on the line and wraps. **Fix:** in `.totals`, `white-space: nowrap`; `width: max-content`; center it with `position: relative; left: 50%; transform: translateX(-50%)` instead of `margin: 0 auto` (auto margins cannot center something wider than its cell); padding from 8px to 6px; font from 16px to 15px; the gap after each number from 6px to 4px, none after the last. The pill stays 22px high, so the panel size does not change. Colors, placement and the counting rules stay as in v1.21. Why the test missed it: it only checked the pill against the cell at normal text size with the test machine's emoji. **Verify:** at normal size the line is a single line and the pill sits inside the cell; then stress it with text 1.3x and 1.5x larger (standing in for wider emoji and Android's font-size setting) and check the numbers are still inside the pill and the pill height is unchanged; all five Move styles; 412x915, 360x640 and 320x568; 0 JS errors; screenshots. Real-device check on the Pixel 7: both numbers inside the pill on Hero and Monster, and again with Android's font size set larger if you use it. *(Exact paddings and font size are Claude\'s choices. Change before authorizing if wanted.)* | v1.22 |
 
 ## Build Log
+
+### v1.22 (2026-12-06)
+
+- [x] Bug fix: shield count wrapping out of the totals pill (Q18). Found on the Pixel 7 with v1.21. `.totals` in `index.html`: `width: max-content` (was `fit-content`), `white-space: nowrap`, centered with `position: relative; left: 50%; transform: translateX(-50%)` (was `margin: 0 auto`, which cannot center something wider than the 100px side cell), padding 0 6px (was 8px), font 15px (was 16px), gap after each number 4px (was 6px) and none after the last (`.totals span:last-child`). Height stays 22px including the border, so the panel size is unchanged (932px at 412x915, same as v1.21). Comment updated. Version buster `?v=122` on all five references (checked with `grep`), label v1.22.
+- Verification: reproduced first. On v1.21 in headless Chromium the numbers sit on one line at normal size but wrap to a second line at 1.3x and 1.5x text size (the test machine's emoji are narrower than the Pixel's, which is why the earlier tests missed it). On v1.22, with the same stress: single line, both numbers inside the pill, pill centered on the side cell, height 22px, for Hero and Monster, all five Move styles at 412x915 (plus Core and Light at 360x640 and 320x568), at text 1x, 1.3x and 1.5x. At normal size the pill is 82px wide in a 98px cell. 0 JS errors. Screenshots checked (snug at normal size; at 1.5x the pill grows past the cell edges but stays one line). The first run flagged a height check that compared a screen-scaled height to 22 (a test slip, fixed).
+- Not changed on purpose: colors, placement and the counting rules.
+- Needs a real-device check on the Pixel 7: both numbers inside the pill on Hero and Monster. If you use a larger Android font size, check it with that too.
 
 ### v1.21 (2026-12-05)
 
