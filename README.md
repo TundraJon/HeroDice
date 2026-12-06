@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.28
+Current version: v1.29
 
 ## Build Planner
 
@@ -27,6 +27,13 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.29 (2026-12-06)
+
+- [x] Bug fix: "Battle text:" wrapped to two lines in Settings at larger text sizes (found on the Pixel 7 with v1.28). Cause: since v1.26 it sat in a one-third-width column. `index.html`: `.settingsgrid.soundrow { grid-template-columns: 1fr 2fr }` (Sound under Hero, Battle text starting where the Monster column starts, the rest of the row as room). The first attempt (`.soundrow` alone) did nothing: the rule sat above `.settingsgrid` in the file with equal specificity, so `.settingsgrid` overrode it. Selector now has two classes. The same mistake had also left the old `.soundrow { padding-bottom: 0 }` line dead since v1.26, so the gap under the Sound row never changed; that dead line is removed and the gap stays as you have seen it. Version buster `?v=129` on all five references, label v1.29.
+- Verification: reproduced first (headless Chromium at 412, 393, 360 and 320 wide: one line at default text size, two lines from 115% text size up). After the fix it is one line, on the Sound row and aligned under Monster, at 100%, 115% and 130% text size on 412x915, 360x640 and 320x568. At 150% it is one line too, but sits about 8px left of the Monster header above, because that column grows with large text; left as is. 0 JS errors; Q20 and Q13 tests pass; screenshot checked.
+- Not changed on purpose: the Settings box position. Since v1.28 moved the content up, the box (still 150px from the panel top) now covers the top Hero row; say if you want it moved up too.
+- Needs a real-device check on the Pixel 7: "Battle text:" on one line at your usual text size.
 
 ### v1.28 (2026-12-06)
 
