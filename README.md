@@ -25,7 +25,7 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q19 | Battle result (Planner #2) | **Not yet authorized.** A strip between the Hero and Monster dice with a two-button switch, **Hero Attacks** and **Hero Defends** (selected one highlighted red like the count buttons; default Hero Attacks), and the result text beside it. Rules (HeroQuest): damage = attacker skulls minus defender shields, never below 0. Hero Attacks: Hero 💀 minus Monster 🛡️ (the black shields, `"monster"` faces). Hero Defends: Monster 💀 minus Hero 🛡️ (the white shields, `"shield"` faces). Both come from the same counts as the totals pills. **Text, hero-focused:** Hero Attacks: "Hero hits for N" (N above 0) or "Hero misses" (no damage). Hero Defends: "Hero is hit for N" (N above 0); "Hero BLOCKS!" when the monster rolled skulls but the hero\'s shields stopped them all; and when the monster rolled no skulls at all, a dodge word picked at random from "Hero dodges", "Hero evades", "Hero ducks" and "Hero parries" (Jon\'s list, spelling fixed, easy to extend). The word is chosen once when the result first appears and kept until the dice are cleared or rolled again, so it does not change as other dice land. **When shown:** the attacker comes first. No skulls from the attacker (Hero Attacks: the hero dice; Hero Defends: the monster dice) is a result on its own and shows without any defender roll, because in HeroQuest nobody defends against zero hits, so a miss or a dodge never waits for the other side. With at least one skull, the text waits until the defending side has landed a die too. Either way it waits until every die on the side(s) it depends on has finished flipping (each die gets a flipping flag, set when its flip starts and cleared when it lands), so a half-landed roll never shows "misses" early. Recalculated every time a die lands, including single-die rerolls, and blank after CLEAR ALL or a style, symbol or count reset. ROLL BOTH leaves the switch where it is. The chosen mode is saved with the other settings (`herodice-settings`, validated like the rest, default Hero Attacks). **Mechanism:** `update_totals()` already counts each side; it also keeps those counts (skulls, shields, landed, and how many dice are still flipping) in one variable and calls a new `update_battle()` that reads them and the switch. A new `select_battle(mode)` handles the switch, updates the highlight, saves, and recalculates. **Layout:** a strip about 30px high between the Hero totals and the Monster group. It adds about 30px to the panel's natural height, so on a short or landscape screen the panel shrinks about 4%; on tall phones it comes out of the spread gap (`--extra`), so the Hero to Monster gap is a bit smaller there. **Verify:** forced dice for every outcome (hit; miss with zero skulls and no monster roll; miss from shields; hit on defense; block; dodge with zero monster skulls and no hero roll), a skull-carrying attack waits for the defender, no early "misses" while a die is still flipping, the dodge word stays the same while other dice land, switch toggling recalculates at once, single-die reroll updates it, cleared by CLEAR ALL, mode survives a reload, a corrupt saved mode falls back to Hero Attacks, no overlaps or clipping at 412x915, 360x640, 320x568 and 800x400, 0 JS errors, screenshots. Real-device check on the Pixel 7: strip legibility, tap size of the switch, spacing. *(Switch labels and result texts are Jon's words. The strip position (Jon: "placement is fine"), colors, 30px height and the dodge-word list, random pick and flipping rule are Claude's choices. Change before authorizing if wanted.)* | v1.23 |
+| Q19 | Battle result with combat narration (Planner #2) | **Not yet authorized.** A strip between the Hero and Monster dice: a two-button switch, **Hero Attacks** / **Hero Defends** (selected one red like the count buttons, default Hero Attacks, saved with the other settings), and under it a one-to-two-line description of the result. Wording and logic come from Jon's combat-narration draft, saved under "Saved Text Data" at the end of this file, with the changes below. **Rules (HeroQuest):** damage = attacker skulls minus defender shields, never below 0. *Hero Attacks:* skulls = hero 💀, shields = monster 🛡️ (black, `"monster"` faces), attack dice = hero dice landed, defense dice = monster dice landed. *Hero Defends:* skulls = monster 💀, shields = hero 🛡️ (white, `"shield"` faces), attack dice = monster dice landed, defense dice = hero dice landed. **Outcome buckets** (each with a sentence template and eight verbs): for both modes allSkulls, allSkullsBlocked, noSkulls, overkillDefense, allShields and allBlocked, plus damage tiers by net damage (1 light, 2 solid, 3 or more critical): dealsDamage when attacking, takesDamage when defending; allBlocked splits into clean and heroic (3 or more skulls blocked) when defending. The narrator picks a verb at random from the bucket, never one of the last two used in that bucket. **Changes to the draft:** no `export` (one classic script); the `defend.allSkulls` template becomes "...and is {verb} for {damage}{punct}" (its verbs are past participles); the four "all" cases (allSkulls, allSkullsBlocked, allShields, overkillDefense) need at least 2 dice on the side that rolled 100%, so one die never gets "relentless fury" (Jon's call: 2); "glanced off" dropped from attack.allBlocked (it read "is glanced off"); hero name stays "the hero" (Planner #5 presets could supply names later). **When shown:** the attacker comes first. Zero skulls from the attacker (Hero Attacks: hero dice; Hero Defends: monster dice) is a result on its own and shows without any defender roll, because nobody defends against zero hits, so a miss or a dodge never waits for the other side (overkillDefense only happens if the defender rolled anyway). With at least one skull the text waits until the defending side has landed a die too. Either way it waits until every die on the sides it depends on has finished flipping (each die gets a flipping flag, set when its flip starts and cleared when it lands). Recalculated whenever a die lands, including single-die rerolls, and blank after CLEAR ALL or a style, symbol or count reset. The text is chosen once per result: it is cached against its inputs (mode, skulls, shields, both dice counts), so other dice landing cannot make it flicker, and a new roll with different numbers picks fresh. ROLL BOTH leaves the switch where it is. **Mechanism:** `update_totals()` already counts each side; it also keeps those counts (skulls, shields, landed, how many dice are still flipping) in one variable and calls a new `update_battle()`, which asks the narrator (`resolveBucket`, `createCombatNarrator` from the draft, as plain functions) and shows the text. New `select_battle(mode)` handles the switch, highlight, saving (validated like the other settings) and recalculation. **Layout:** a strip about 62px high: the switch row (about 24px) and a fixed two-line text area (about 36px, 14px bold, centered, so nothing jumps). It adds about 62px to the panel's natural height: on tall phones it comes out of the spread gap (`--extra`), 360x640 and 320x568 still fit (barely), and on a short or landscape screen the panel shrinks about 8%. **Verify:** forced dice for every bucket and tier (and the 2-dice rule: one die all skulls gives a damage tier, two dice gives allSkulls), zero-skull attack and zero-skull defense showing without a defender roll, a skull-carrying attack waiting for the defender, no early text while a die is still flipping, the text staying the same while other dice land, no verb repeating within the last two draws (many draws per bucket), no "{" or "undefined" in any output, every template with every verb fitting in two lines at 320 and 412 px wide, switch toggling recalculates at once, single-die reroll updates it, CLEAR ALL clears it, mode survives a reload and a corrupt saved mode falls back to Hero Attacks, no overlaps or clipping at 412x915, 360x640, 320x568 and 800x400, 0 JS errors, screenshots. Real-device check on the Pixel 7: legibility of the two lines, switch tap size, spacing, and whether the wording feels right in play. *(The switch labels, hero focus and the dice minimum are Jon's; the changes listed, the 62px strip, 14px text, caching and the flipping rule are Claude's choices. Change before authorizing if wanted.)* | v1.23 |
 
 ## Build Log
 
@@ -269,4 +269,153 @@ Replaces the three separate SVGs saved earlier. Changes from the original: Class
 <symbol id="pirata-5" viewBox="0 0 256 256"><g transform="translate(81.20 215.45) scale(0.22338 -0.22338)"><path d="M170 662V478Q170 438 188 438Q192 438 250.0 464.0Q308 490 320 490Q344 490 362.5 447.0Q381 404 381 343V102Q381 83 266.5 36.5Q152 -10 135 -10Q128 -10 119.0 7.0Q110 24 95.5 55.5Q81 87 69.5 108.0Q58 129 38 129V149Q54 156 80 170Q144 205 149 205Q164 205 191.5 146.0Q219 87 233 87Q243 87 252.0 95.0Q261 103 261 117V330Q261 375 236 375Q228 375 173.0 351.0Q118 327 111 327Q86 327 68.0 365.0Q50 403 50 458V741Q50 760 77 760H229Q292 760 302 792L325 793L380 711Q373 692 352.0 677.0Q331 662 309 662Z" fill="currentColor"/></g></symbol>
 <symbol id="pirata-6" viewBox="0 0 256 256"><g transform="translate(79.86 214.00) scale(0.22338 -0.22338)"><path d="M50 146V459Q50 521 85.0 597.5Q120 674 156.0 722.0Q192 770 204 770Q229 770 268.5 757.5Q308 745 335 732L362 720V690H333Q282 690 231.5 625.5Q181 561 171 481Q281 530 296.5 530.0Q312 530 346.5 484.0Q381 438 381 405V93Q381 85 271.5 42.5Q162 0 137.5 0.0Q113 0 81.5 43.0Q50 86 50 146ZM221 92Q240 92 260 108V360Q260 392 241.5 413.0Q223 434 170 434V166Q170 92 221 92Z" fill="currentColor"/></g></symbol>
 </svg>
+```
+
+## Saved Text Data
+
+### Combat narration draft (received 2026-12-06, for Q19)
+
+Jon's draft with the Q19 changes applied (no `export`, `defend.allSkulls` template fixed, "glanced off" dropped, 2-dice minimum for the "all" cases). Stays here as the source for the Q19 build. `{hero}` is "hero" for now. `{damage}` becomes "1 point" or "N points", `{punct}` is "!" for 3 or more net damage and "." otherwise.
+
+```js
+const HEROQUEST_COMBAT_OUTCOMES = {
+  attack: {
+    allSkulls: { // Hero rolls 100% skulls and deals unblocked damage
+      template: "The {hero} unleashes a relentless fury and {verb} the foe for {damage}{punct}",
+      verbs: ["overwhelms","annihilates","shatters","crushes","ravages","tears into","demolishes","undoes"] },
+    allSkullsBlocked: { // 100% skulls, the monster blocks every one
+      template: "The {hero} unleashes a maximum strike, yet the foe impossibly {verb} the blow.",
+      verbs: ["stonewalls","deflects","negates","turns aside","shrugs off","absorbs","parries","neutralizes"] },
+    noSkulls: {
+      template: "The {hero} swings and {verb}.",
+      verbs: ["misses","whiffs","falters","stumbles","overreaches","misjudges","hesitates","slips"] },
+    overkillDefense: { // 0 skulls, yet the monster rolls 100% black shields
+      template: "The {hero} whiffs completely while the foe dramatically {verb} nothing.",
+      verbs: ["wards off","braces against","poses before","deflects","flexes against","blocks","intimidates","parries"] },
+    allShields: { // skulls rolled, the monster rolls 100% black shields
+      template: "The {hero}'s strike meets an impenetrable dark guard and is {verb}.",
+      verbs: ["repelled","snuffed out","turned back","blunted","thwarted","nullified","swallowed","shrugged off"] },
+    allBlocked: {
+      template: "The {hero}'s blow is {verb}.",
+      verbs: ["parried","deflected","blocked","turned aside","absorbed","rebuffed","stopped","checked"] },
+    dealsDamage: {
+      light: { // 1 net skull
+        template: "The {hero} {verb} the foe for {damage}{punct}",
+        verbs: ["grazes","nicks","clips","scratches","tags","wings","cuts","jabs"] },
+      solid: { // 2 net skulls
+        template: "The {hero} {verb} the foe for {damage}{punct}",
+        verbs: ["strikes","wounds","slashes","batters","pierces","gouges","hammers","cleaves"] },
+      critical: { // 3+ net skulls
+        template: "The {hero} {verb} the foe for {damage}{punct}",
+        verbs: ["crushes","devastates","obliterates","impales","mauls","wrecks","decimates","eviscerates"] }
+    }
+  },
+  defend: {
+    allSkulls: { // monster rolls 100% skulls and breaks through
+      template: "The {hero} is caught in a ruthless onslaught and is {verb} for {damage}{punct}",
+      verbs: ["wrecked","steamrolled","trampled","pummeled","hammered","bludgeoned","overrun","mangled"] },
+    allSkullsBlocked: { // monster 100% skulls, hero blocks every one
+      template: "Against impossible odds, the {hero} stands unbroken and {verb} a full-force onslaught.",
+      verbs: ["stonewalls","defies","turns back","shuts down","negates","repels","outlasts","masters"] },
+    noSkulls: {
+      template: "The {hero} easily {verb} the attack.",
+      verbs: ["dodges","evades","ducks","sidesteps","avoids","outmaneuvers","slips past","anticipates"] },
+    overkillDefense: { // monster 0 skulls, yet hero rolls 100% white shields
+      template: "The foe whiffs entirely as the {hero} heroically {verb} the empty air.",
+      verbs: ["shield-walls","parries","fortifies against","braces for","deflects","stonewalls","stands ready for","out-poses"] },
+    allShields: { // monster rolls skulls, hero rolls 100% white shields
+      template: "The {hero} executes a flawless defense and {verb} the entire assault.",
+      verbs: ["stonewalls","denies","repels","shuts down","neutralizes","absorbs","turns back","brushes off"] },
+    allBlocked: {
+      clean: { // under 3 skulls blocked (not all defense dice)
+        template: "The {hero} {verb} the blow.",
+        verbs: ["blocks","parries","deflects","wards off","checks","turns aside","intercepts","absorbs"] },
+      heroic: { // 3+ skulls blocked (not all defense dice)
+        template: "The {hero} {verb} the assault.",
+        verbs: ["stonewalls","repels","withstands","smothers","negates","shuts down","deadens","masters"] }
+    },
+    takesDamage: {
+      light: { // 1 net skull
+        template: "The {hero} is {verb} for {damage}{punct}",
+        verbs: ["grazed","nicked","clipped","bruised","scratched","staggered","jarred","tagged"] },
+      solid: { // 2 net skulls
+        template: "The {hero} is {verb} for {damage}{punct}",
+        verbs: ["struck","wounded","battered","slashed","hammered","pierced","rattled","bloodied"] },
+      critical: { // 3+ net skulls
+        template: "The {hero} is {verb} for {damage}{punct}",
+        verbs: ["crushed","overwhelmed","mauled","brutalized","floored","shattered","devastated","crippled"] }
+    }
+  }
+};
+
+function formatDamage(amount) {
+  return `${amount} ${amount === 1 ? "point" : "points"}`;
+}
+
+function resolveBucket({ mode, skulls, shields, attackDiceCount, defenseDiceCount }) {
+  const netDamage = Math.max(0, skulls - shields);
+  // The "all" cases need at least 2 dice (Q19: one die never gets "relentless fury")
+  const rolledAllSkulls = attackDiceCount >= 2 && skulls === attackDiceCount;
+  const rolledAllShields = defenseDiceCount >= 2 && shields === defenseDiceCount;
+  const branch = HEROQUEST_COMBAT_OUTCOMES[mode];
+
+  if (skulls === 0) {
+    return {
+      key: rolledAllShields ? `${mode}.overkillDefense` : `${mode}.noSkulls`,
+      bucket: rolledAllShields ? branch.overkillDefense : branch.noSkulls,
+      netDamage
+    };
+  }
+  if (netDamage === 0) {
+    if (rolledAllSkulls) return { key: `${mode}.allSkullsBlocked`, bucket: branch.allSkullsBlocked, netDamage };
+    if (rolledAllShields) return { key: `${mode}.allShields`, bucket: branch.allShields, netDamage };
+    if (mode === "defend") {
+      const heroic = skulls >= 3;
+      return {
+        key: heroic ? "defend.allBlocked.heroic" : "defend.allBlocked.clean",
+        bucket: heroic ? branch.allBlocked.heroic : branch.allBlocked.clean,
+        netDamage
+      };
+    }
+    return { key: "attack.allBlocked", bucket: branch.allBlocked, netDamage };
+  }
+  if (rolledAllSkulls) return { key: `${mode}.allSkulls`, bucket: branch.allSkulls, netDamage };
+
+  const tierPrefix = mode === "attack" ? `${mode}.dealsDamage` : `${mode}.takesDamage`;
+  const damageTiers = mode === "attack" ? branch.dealsDamage : branch.takesDamage;
+  if (netDamage === 1) return { key: `${tierPrefix}.light`, bucket: damageTiers.light, netDamage };
+  if (netDamage === 2) return { key: `${tierPrefix}.solid`, bucket: damageTiers.solid, netDamage };
+  return { key: `${tierPrefix}.critical`, bucket: damageTiers.critical, netDamage };
+}
+
+// Remembers the last verbs used per bucket so consecutive rolls don't repeat one.
+function createCombatNarrator({ historySize = 2 } = {}) {
+  const recentByBucket = new Map();
+
+  function pickNonRepeatingVerb(bucketKey, verbs) {
+    if (!verbs || verbs.length === 0) return "";
+    if (verbs.length === 1) return verbs[0];
+    const maxCooldown = Math.min(historySize, verbs.length - 1);
+    const history = recentByBucket.get(bucketKey) || [];
+    const candidates = verbs.filter((v) => !history.includes(v));
+    const pool = candidates.length > 0 ? candidates : verbs;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    recentByBucket.set(bucketKey, [...history, chosen].slice(-maxCooldown));
+    return chosen;
+  }
+
+  return function getCombatDescription({ mode, heroName = "hero", skulls, shields, attackDiceCount, defenseDiceCount }) {
+    const { key, bucket, netDamage } = resolveBucket({ mode, skulls, shields, attackDiceCount, defenseDiceCount });
+    const verb = pickNonRepeatingVerb(key, bucket.verbs);
+    const normalizedHero = heroName.trim().toLowerCase().replace(/^the\s+/, "");
+    const punct = netDamage >= 3 ? "!" : ".";
+    return bucket.template
+      .replace("{hero}", normalizedHero)
+      .replace("{verb}", verb)
+      .replace("{damage}", formatDamage(netDamage))
+      .replace("{punct}", punct);
+  };
+}
+
+const getCombatDescription = createCombatNarrator({ historySize: 2 });
 ```
