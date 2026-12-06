@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.25
+Current version: v1.26
 
 ## Build Planner
 
@@ -27,6 +27,15 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.26 (2026-12-06)
+
+- [x] Name in the HERO heading, Battle text moved, Off hides the whole strip (from v1.25 feedback). `index.html`: the heading over the Hero dice (`#herolabel`) shows the typed name in capitals, or "HERO" when blank. New `fit_hero_label()` (called from `set_hero_name()`, `loadpage()` and once fonts are ready): one line (`white-space: nowrap`), font stepped down 1px at a time to `hero_label_min` (11px), then "..." (CSS ellipsis); the line's height is pinned to the normal heading's, so nothing in the group moves.
+- [x] Settings: "Battle text" On/Off now sits in the Monster column on the same row as Sound (`.soundrow`, a 3-column `.settingsgrid`; title shortened from "Battle text and math"). The Hero name row stays below it.
+- [x] Battle text Off now hides the whole strip (`.battle.off { display: none }`, class set in `update_battle()`), because the Attacks/Defends switch means nothing without the text. `.battle.off + .monsterdice` gives the Hero-to-Monster gap the whole 28% share, and `toggle_battletext()` calls `fit_screen()` so the spread is re-measured. The chosen mode is still saved. Version buster `?v=126` on all five references, label v1.26.
+- Verification: real app in headless Chromium at 412x915, 360x640, 320x568 and 800x400. Blank heading says HERO; "Tundra Jon" becomes TUNDRA JON on one line, not clipped, with the Hero group, Monster and Move positions unchanged (font steps down to 14.6px at 412 wide); 16 W's stop at the 11px floor with "..." and nothing moves; clearing restores HERO; reload keeps the heading. Off: panel height and Monster/Move positions equal v1.22 (no hole), On restores them. Settings: Battle text on the Sound row under Monster, Sound under Hero, name box below, CLOSE inside the box. 0 JS errors; Q20, Q19 and Q13 tests re-run and pass (the Q20 test was updated: the Off check now expects the strip hidden); screenshots checked.
+- Not changed on purpose: the sentences, the Attacks/Defends buttons and the ROLL HERO button keep "Hero".
+- Needs a real-device check on the Pixel 7: "Tundra Jon" in the heading, the spread with Battle text Off (does the Hero-to-Monster gap look right?), and the Settings row spacing.
 
 ### v1.25 (2026-12-06)
 

@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=125">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=125">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=125">
+<link rel="manifest" href="manifest.webmanifest?v=126">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=126">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=126">
 </head>
 
 <!-- STYLE -->
@@ -158,6 +158,14 @@
 	text-align: center;
 }
 
+/* The HERO heading can show the name typed in Settings (fit_hero_label()): one
+   line only, so it never pushes the rest of the group down. */
+#herolabel {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
 /* Spread on tall screens. fit_screen() puts the spare height into --extra and
    these rules share it out as added gaps (weights add up to 100%): title to Hero
    12%, Hero to Monster 28% (14% above and 14% below the battle strip), Monster to Move 22%, the gap between the two dice
@@ -181,6 +189,15 @@
 	height: 80px;
 	margin-top: calc(4px + var(--extra, 0px) * 0.14);
 	text-align: center;
+}
+
+/* Battle text Off: the strip goes and the Hero-to-Monster gap takes the whole 28% */
+.battle.off {
+	display: none;
+}
+
+.battle.off + .monsterdice {
+	margin-top: calc(var(--extra, 0px) * 0.28);
 }
 
 .battleswitch {
@@ -337,7 +354,11 @@ body {
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* Rows under the dice style columns (Battle text, Hero name). */
+/* Sound and Battle text share one row under the dice style columns (columns 1 and 2); the Hero name row follows. */
+.soundrow {
+	padding-bottom: 0;
+}
+
 .settingsrow {
 	margin-top: 10px;
 }
@@ -408,7 +429,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=125">
+	<img src="images/gui/splash.jpg?v=126">
 </div>
 
 <script>
@@ -472,6 +493,7 @@ var battle_cache={key:"", parts:null};
 var battle_show=true;
 var hero_name="";
 var hero_name_max=16;
+var hero_label_min=11;
 </script>
 
 <!-- SOUND EFFECTS -->
@@ -1323,6 +1345,7 @@ function update_battle() {
 	var a=battle_state[attackside], d=battle_state[defendside];
 	var sentence=document.getElementById("battlesentence");
 	var math=document.getElementById("battlemath");
+	document.getElementById("battle").classList.toggle("off",!battle_show);
 	var ready=battle_show && a.landed>0 && a.flipping==0 && d.flipping==0 && (a.skulls==0 || d.landed>0);
 	if(!ready) {
 		battle_cache.key="";
@@ -1355,21 +1378,43 @@ function update_battle() {
 		+" = "+((net>0)?net+((battle_mode=="attack")?"\uD83D\uDCA5":"\uD83D\uDC94"):"\u26D4");
 }
 
-// Battle text On / Off radios in Settings. Off blanks the sentence and the math
-// pill (the Attacks / Defends switch and the strip's size stay).
+// Battle text On / Off radios in Settings. Off hides the whole strip (switch,
+// sentence and math: the switch means nothing without them), and the spread gives
+// its space back (see .battle.off in the CSS).
 function toggle_battletext() {
 	battle_show=document.getElementById("battletext_on").checked;
 	update_battle();
 	save_settings();
+	// The strip changed size, so the spread has to be measured again
+	fit_screen();
 }
 
-// Hero name box in Settings. The text is used exactly as typed; empty means
-// "The hero". Capped at hero_name_max characters.
+// Hero name box in Settings. The sentences use the text exactly as typed (empty
+// means "The hero"); the HERO heading shows it in capitals. Capped at
+// hero_name_max characters.
 function set_hero_name() {
 	var box=document.getElementById("heroname");
 	hero_name=box.value.trim().slice(0,hero_name_max);
+	fit_hero_label();
 	update_battle();
 	save_settings();
+}
+
+// Puts the typed name (capitals) or "HERO" in the heading over the Hero dice and
+// makes it fit on one line: the font is stepped down 1px at a time to
+// hero_label_min, and anything still too wide gets "..." (CSS). The line's height
+// is pinned to the normal heading's so a smaller font never moves the group.
+function fit_hero_label() {
+	var label=document.getElementById("herolabel");
+	label.textContent=hero_name?hero_name.toUpperCase():"HERO";
+	label.style.fontSize="";
+	label.style.height="";
+	label.style.height=label.offsetHeight+"px";
+	var size=parseFloat(getComputedStyle(label).fontSize);
+	while(label.scrollWidth>label.clientWidth && size>hero_label_min) {
+		size=Math.max(size-1,hero_label_min);
+		label.style.fontSize=size+"px";
+	}
 }
 
 // Hero Attacks / Hero Defends switch: sets the mode, moves the highlight, redraws
@@ -1490,8 +1535,11 @@ function loadpage() {
 	select_count("monsterdice",dicecount.monsterdice);
 	select_count("movedice",dicecount.movedice);
 	select_battle(battle_mode);
+	fit_hero_label();
 	fit_screen();
 	window.addEventListener("resize",fit_screen);
+	// The heading is measured in the final font: measure again once fonts are in
+	try { document.fonts.ready.then(fit_hero_label); } catch(e) {}
 }
 </script>
 
@@ -1528,17 +1576,17 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=125">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=126">
 		<br>DICE ROLLER
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.25)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.26)</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
 	<div class="combatdice">
 		<div class="griddice6">
 			<div class="dielabel sidecell">
-				<div class="dicelabel">HERO</div>
+				<div id="herolabel" class="dicelabel">HERO</div>
 				<div class="gridbutton6">
 					<button id="combatdiceroll1" class="button_tiny" onclick="select_count('combatdice',1)">1</button>
 					<button id="combatdiceroll2" class="button_tiny" onclick="select_count('combatdice',2)">2</button>
@@ -1572,7 +1620,7 @@ function loadpage() {
 	</div>
 
 	<!-- BATTLE RESULT: the Hero Attacks / Hero Defends switch, the sentence and the math line. Filled in by update_battle(). -->
-	<div class="battle">
+	<div class="battle" id="battle">
 		<div class="battleswitch">
 			<button id="battleattack" class="button_battle selected" onclick="select_battle('attack')">Hero Attacks</button>
 			<button id="battledefend" class="button_battle" onclick="select_battle('defend')">Hero Defends</button>
@@ -1683,15 +1731,17 @@ function loadpage() {
 				<div class="dicetypelinenarrow"><label><input type="radio" name="symbols_move" id="symbols_move_classic" onclick="toggle_symbols_move()" checked> Classic</label></div>
 			</div>
 		</div>
-		<div>
-			<div class="dicetypelineheader">Sound:</div>
-			<div class="dicetypeline"><label><input type="radio" name="sound" id="sound_on" onclick="toggle_sound()" checked> On</label></div>
-			<div class="dicetypeline"><label><input type="radio" name="sound" id="sound_off" onclick="toggle_sound()"> Off</label></div>
-		</div>
-		<div class="settingsrow">
-			<div class="dicetypelineheader">Battle text and math:</div>
-			<div class="dicetypeline"><label><input type="radio" name="battletext" id="battletext_on" onclick="toggle_battletext()" checked> On</label></div>
-			<div class="dicetypeline"><label><input type="radio" name="battletext" id="battletext_off" onclick="toggle_battletext()"> Off</label></div>
+		<div class="settingsgrid soundrow">
+			<div>
+				<div class="dicetypelineheader">Sound:</div>
+				<div class="dicetypeline"><label><input type="radio" name="sound" id="sound_on" onclick="toggle_sound()" checked> On</label></div>
+				<div class="dicetypeline"><label><input type="radio" name="sound" id="sound_off" onclick="toggle_sound()"> Off</label></div>
+			</div>
+			<div>
+				<div class="dicetypelineheader">Battle text:</div>
+				<div class="dicetypeline"><label><input type="radio" name="battletext" id="battletext_on" onclick="toggle_battletext()" checked> On</label></div>
+				<div class="dicetypeline"><label><input type="radio" name="battletext" id="battletext_off" onclick="toggle_battletext()"> Off</label></div>
+			</div>
 		</div>
 		<div class="settingsrow">
 			<div class="dicetypelineheader">Hero name or class:</div>
