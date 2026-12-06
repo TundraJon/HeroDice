@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.27
+Current version: v1.28
 
 ## Build Planner
 
@@ -27,6 +27,13 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.28 (2026-12-06)
+
+- [x] Top title and credit removed, credit moved to the bottom. `index.html`: removed the "DICE ROLLER" text under the logo and the "Created by Jon B. (version)" line under it; the bottom line now reads "Created by Jon B. (v1.28)" and "A labor of love!" is gone (your call). The logo stays. The freed height goes back into the spread, so the Hero group starts about 56px higher at 412x915. The `.midtitle` class stays (the Settings "Dice Style" title uses it). Version buster `?v=128` on all five references; the label now lives only in the bottom line.
+- Verification: real app in headless Chromium against the v1.27 build at 412x915, 360x640, 320x568 and 800x400. Exactly one credit line with the right text, no "DICE ROLLER" or "labor of love" anywhere, the credit fits on one line, the panel fits the screen with no overflow, the Hero group starts higher at every size (173 to 117, 130 to 83, 115 to 74, 81 to 52). 0 JS errors; Q19, Q21 and Q13 tests pass; screenshots checked.
+- Not changed on purpose: the logo, dice, pills, buttons, the page tab title and the installed app name.
+- Needs a real-device check on the Pixel 7: the spread with the extra height (the gaps may now look generous), and the logo with no title under it.
 
 ### v1.27 (2026-12-06)
 
