@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.26
+Current version: v1.27
 
 ## Build Planner
 
@@ -25,9 +25,17 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| Q21 | Move result pill with speed emoji | **Not yet authorized.** A pill under ROLL MOVE, same look as the Hero and Monster totals pills (`.totals`, it already takes the Move style colors through the `--pill-*` variables). It shows an emoji for the speed of the roll, then the total: `🚶‍♂️ 7`. Emoji by total of the landed move dice (Jon's picks): 1-3 🧎‍♂️, 4-5 🕺, 6-8 🚶‍♂️, 9-10 🏃‍♂️, 11-12 🏃‍♂️💨. `resolveDieMove()` stores the face on `image.result` when it lands (it does not today), and sets `image.flipping` while it spins; `clear_results("movedice")` clears both. New `update_move_total()` sums the landed dice and picks the emoji from a small tier table. *(Added by Claude. Change before authorizing if wanted.)* The pill shows only while at least one die has landed and none is flipping, so a half-rolled pair never shows a partial total; hidden after CLEAR ALL, a count or style change. The emoji are written as escapes (they are multi-part sequences: man + ZWJ + gender sign, and 💨), and the unused second die (count 1) is not counted. Verify with forced dice: totals 1, 3, 4, 5, 6, 8, 9, 10, 11, 12 pick the right tier, one-die and two-die rolls, single-die reroll hides then updates, CLEAR ALL hides it, 0 JS errors, layout at 412x915, 360x640, 320x568 and 800x400 (the pill adds about 22px to the Move group, the tightest one), screenshot. Needs a real-device check: the ZWJ emoji (🧎‍♂️ 🚶‍♂️ 🏃‍♂️) draw as one figure on the Pixel 7; on older Android they can show as a figure plus a separate ♂️ sign. | v1.27 |
 
 ## Build Log
+
+### v1.27 (2026-12-06)
+
+- [x] Move result pill with speed emoji (Q21). `index.html`: new `<div class="totals" id="movetotals">` under ROLL MOVE (same `.totals` pill, Move-colored through the `--pill-*` variables) showing the speed emoji and the total, e.g. `🏃‍♂️💨 11`. New `move_speed_tiers` table and `update_move_total()`: tiers by total of the landed dice (your picks): 1-3 🧎‍♂️, 4-5 🕺, 6-8 🚶‍♂️, 9-10 🏃‍♂️, 11-12 🏃‍♂️💨. Emoji are written as escapes.
+- [x] `resolveDieMove()` now stores the landed face in `image.result` and sets `image.flipping` while it spins (it did neither before); `clear_results("movedice")` clears both and updates the pill. The pill shows only while at least one die has landed and none is flipping, hidden after CLEAR ALL and after a Move style change (both blank the dice). A count change leaves the dice and the pill alone, like Hero and Monster (the Q21 spec said it would hide; that was wrong).
+- [x] Layout: `.griddice2` row changed from `90px` to `minmax(90px, auto)`. The Move side cell (heading, count buttons, ROLL MOVE) was already about 16px taller than the 90px row and spilled into the gap below it; with the pill it would have run into the bottom buttons (1.5px overlap at 320x568, found in testing). The Move group is now about 38px taller, so the whole panel scales down a little on small screens and the gaps are a bit smaller. Version buster `?v=127` on all five references, label v1.27.
+- Verification: real app in headless Chromium with forced dice. Totals 2 to 12 on two dice and 1, 4 and 6 on one die pick the right tier; hidden while flipping; single-die reroll hides then updates (2+2 shows 🕺 4, rerolling a 6 shows 🚶‍♂️ 8); CLEAR ALL and a style change hide it; Hero pill unaffected. At 412x915, 360x640, 320x568 and 800x400 the pill sits below ROLL MOVE, centered on it, clear of the bottom buttons, panel fits, no overlaps. Move dice stay level with the MOVE heading. 0 JS errors; Q19, Q20 and Q13 tests pass. The v1.26 "Off equals v1.22 positions" check no longer matches by design (Move group is taller); its other checks pass. Screenshots checked.
+- Not changed on purpose: dice, rolling, the Hero and Monster pills.
+- Needs a real-device check on the Pixel 7: the walking, running and kneeling figures draw as one figure each (not a figure plus a ♂️ sign); whether the pill reads well at 15px next to the other two; the Move group's new height on the stretched layout.
 
 ### v1.26 (2026-12-06)
 
