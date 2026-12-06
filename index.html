@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=129">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=129">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=129">
+<link rel="manifest" href="manifest.webmanifest?v=130">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=130">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=130">
 </head>
 
 <!-- STYLE -->
@@ -74,11 +74,10 @@
    justify-content: center;
 }
 
-/* The row grows with the side cell (heading, count buttons, ROLL MOVE and the result pill are taller than 90px). */
 .griddice2 {
 	display: grid;
 	grid-template-columns: 100px 80px 80px 80px;
-	grid-template-rows: minmax(90px, auto);
+	grid-template-rows: 90px;
 	padding: 5px;
    justify-content: center;
 }
@@ -113,6 +112,63 @@
 /* Dice above the selected count are dimmed (see mark_unused()). */
 .dieimg.unused {
 	opacity: 0.35;
+}
+
+/* Move result square in the third die slot (see update_move_total()): the same
+   size as a die (72px), inside the same .diebox wrapper, so it lines up with the
+   dice exactly. inline-flex + vertical-align: top put its top and bottom edges
+   where a die's are. The figure stands on the bottom edge; the total is a small
+   brown chip (the same brown whatever the dice style) in the top-right corner. */
+.movesquare {
+	box-sizing: border-box;
+	display: inline-flex;
+	vertical-align: top;
+	align-items: flex-end;
+	justify-content: center;
+	position: relative;
+	width: 72px;
+	height: 72px;
+	overflow: hidden;
+	border: 2px solid #b08a5a;
+	border-radius: 10px;
+	background: rgba(255, 248, 232, 0.55);
+	visibility: hidden;
+}
+
+.movesquare_icon {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	padding-bottom: 1px;
+	font-size: 58px;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+/* Two glyphs (fastest tier): smaller, nudged left (the dash glyph's drawing sits
+   toward the right of its box, so a plain centered pair clips the cloud on the
+   right edge; measured with a pixel check), and the dash tucked in against the runner */
+.movesquare_icon.two {
+	font-size: 34px;
+	transform: translateX(-0.1em);
+}
+
+.movesquare_icon.two span + span {
+	margin-left: -0.34em;
+}
+
+.movesquare_total {
+	position: absolute;
+	top: 3px;
+	right: 3px;
+	padding: 0 5px;
+	font-size: 14px;
+	font-weight: bold;
+	line-height: 14px;
+	color: #fff4dc;
+	background: linear-gradient(to bottom, #8a6038, #5a3a1e 45%, #3f2813);
+	border: 1px solid #2e1c0b;
+	border-radius: 8px;
 }
 
 /* Skull and shield totals under the ROLL HERO and ROLL MONSTER buttons (see
@@ -431,7 +487,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=129">
+	<img src="images/gui/splash.jpg?v=130">
 </div>
 
 <script>
@@ -758,19 +814,22 @@ function clear_results(side) {
 	else update_move_total();
 }
 
-// Pill under ROLL MOVE: the total of the landed move dice with an emoji for how
-// fast that is. Shows only while at least one die has landed and none is still
-// flipping, so a half-rolled pair never shows a partial total. A die counts once
-// its face is stored in .result (resolveDieMove), and clear_results() empties it.
+// Third die slot beside the Move dice: the speed emoji, big, with the total of
+// the landed move dice in its top-right corner. Shows only while at least one die
+// has landed and none is still flipping, so a half-rolled pair never shows a
+// partial total. A die counts once its face is stored in .result (resolveDieMove),
+// and clear_results() empties it.
 // Tiers are by total (Jon's picks): 1-3, 4-5, 6-8, 9-10, 11-12. Emoji are written
 // as escapes (the figures are man + zero-width joiner + male sign sequences):
-// kneeling man, dancing man, walking man, running man, running man + dash.
+// kneeling man, dancing man, walking man, running man, running man + dash. The
+// fastest tier is two glyphs; the CSS tightens the gap between them (.two) so the
+// pair stays close to full size inside the square.
 var move_speed_tiers=[
-	{upto:3, icon:"\uD83E\uDDCE\u200D\u2642\uFE0F"},
-	{upto:5, icon:"\uD83D\uDD7A"},
-	{upto:8, icon:"\uD83D\uDEB6\u200D\u2642\uFE0F"},
-	{upto:10, icon:"\uD83C\uDFC3\u200D\u2642\uFE0F"},
-	{upto:12, icon:"\uD83C\uDFC3\u200D\u2642\uFE0F\uD83D\uDCA8"}
+	{upto:3, icons:["\uD83E\uDDCE\u200D\u2642\uFE0F"]},
+	{upto:5, icons:["\uD83D\uDD7A"]},
+	{upto:8, icons:["\uD83D\uDEB6\u200D\u2642\uFE0F"]},
+	{upto:10, icons:["\uD83C\uDFC3\u200D\u2642\uFE0F"]},
+	{upto:12, icons:["\uD83C\uDFC3\u200D\u2642\uFE0F","\uD83D\uDCA8"]}
 ];
 
 function update_move_total() {
@@ -782,14 +841,21 @@ function update_move_total() {
 		landed++;
 		total+=die.result;
 	}
-	var box=document.getElementById("movetotals");
+	var box=document.getElementById("movesquare");
 	if(!landed || flipping) {
 		box.style.visibility="hidden";
 		return;
 	}
 	var tier=move_speed_tiers.find(function(t) { return total<=t.upto; });
-	document.getElementById("movetotals_icon").textContent=tier.icon;
-	document.getElementById("movetotals_total").textContent=total;
+	var icon=document.getElementById("movesquare_icon");
+	icon.textContent="";
+	icon.classList.toggle("two",tier.icons.length>1);
+	tier.icons.forEach(function(glyph) {
+		var span=document.createElement("span");
+		span.textContent=glyph;
+		icon.appendChild(span);
+	});
+	document.getElementById("movesquare_total").textContent=total;
 	box.style.visibility="visible";
 }
 
@@ -1620,7 +1686,7 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=129">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=130">
 	</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
@@ -1717,13 +1783,16 @@ function loadpage() {
 					<button id="movediceroll2" class="button_tiny" onclick="select_count('movedice',2)">2</button>
 				</div>
 				<button id="rollmove" class="button_side" onclick="roll_movediemulti(dicecount.movedice)">ROLL MOVE</button>
-				<div class="totals" id="movetotals"><span id="movetotals_icon"></span><span id="movetotals_total">0</span></div>
 			</div>
 			<div class="diebox">
 				<img id="movedie1" class="dieimg" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27256%27 height=%27256%27/%3E" onclick="roll_movediesingle(1)">
 			</div>
 			<div class="diebox">
 				<img id="movedie2" class="dieimg" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27256%27 height=%27256%27/%3E" onclick="roll_movediesingle(2)">
+			</div>
+			<!-- Third die slot: the speed emoji with the move total in its top-right corner (update_move_total()). Same .diebox wrapper as the dice so it sits exactly where a third die would. -->
+			<div class="diebox">
+				<div class="movesquare" id="movesquare"><span class="movesquare_icon" id="movesquare_icon"></span><span class="movesquare_total" id="movesquare_total"></span></div>
 			</div>
 		</div>
 	</div>
@@ -1792,7 +1861,7 @@ function loadpage() {
 		<button id="closesettings" class="button_med" onclick="toggle_settings()">CLOSE</button>
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.29)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.30)</div>
 
 </div>
 
