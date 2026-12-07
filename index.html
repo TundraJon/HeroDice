@@ -4,9 +4,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=141">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=141">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=141">
+<link rel="manifest" href="manifest.webmanifest?v=142">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=142">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=142">
 
 <!-- STYLE -->
 
@@ -513,6 +513,82 @@ body {
 	}
 }
 
+/* SETTINGS BOX HEADER. The title row stays at the top while the rest of the box
+   scrolls (only in landscape, where the box has a height limit). The X is part of
+   the header, fixed red whatever dice style is picked (the Core move-die red). The
+   negative margins and top: -15px (the box's padding) let the header cover the
+   padding area, so scrolled content never shows above it. */
+.settingsheader {
+	position: sticky;
+	top: -15px;
+	z-index: 2;
+	margin: -15px -15px 0;
+	padding: 15px 15px 4px;
+	background-color: #f3dcae;
+	border-radius: 4px 4px 0 0;
+}
+
+.closex {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	font-size: 20px;
+	font-weight: bold;
+	line-height: 34px;
+	text-align: center;
+	color: #ffffff;
+	background: linear-gradient(to bottom, #9e4545, #9a0c0c 45%, #6a0808);
+	border: 2px solid #3b0606;
+	border-radius: 6px;
+	box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* LANDSCAPE LAYOUT (screen as wide as tall or wider). The panel is 820px wide and
+   laid out as a grid of four equal columns, then scaled to fit by fit_screen() as
+   always. Left half: Hero over Move. Right half: Monster over the battle strip.
+   Bottom row: CLEAR ALL and SETTINGS under the Hero half, ROLL BOTH under the
+   Monster half (.dicecontrols is display: contents so its buttons can each sit in
+   their own cell). Basic hides the Monster side (see .panel.basic), leaving the
+   right half empty. The parchment is the same background image, stretched to the
+   panel as in portrait. Portrait is untouched: none of this applies to it. */
+@media (min-aspect-ratio: 1/1) {
+	.panel {
+		display: grid;
+		box-sizing: border-box;
+		width: 820px;
+		padding: 0 34px;
+		grid-template-columns: repeat(4, 1fr);
+		align-items: start;
+	}
+	.panel .midtitle { grid-column: 1 / -1; grid-row: 1; }
+	.panel .logo { max-width: 150px; padding: 4px 0 0; }
+	.panel .combatdice { grid-column: 1 / 3; grid-row: 2; margin: 0; }
+	.panel .movedice { grid-column: 1 / 3; grid-row: 3; margin: 0; }
+	.panel .monsterdice { grid-column: 3 / 5; grid-row: 2; margin: 0; }
+	.panel .battle { grid-column: 3 / 5; grid-row: 3; margin: 0; }
+	.panel .dicecontrols { display: contents; }
+	.panel #resetdice { grid-column: 1; grid-row: 4; justify-self: end; margin-right: 4px; }
+	.panel #opensettings { grid-column: 2; grid-row: 4; justify-self: start; margin-left: 4px; }
+	.panel #rolldice { grid-column: 3 / 5; grid-row: 4; justify-self: center; }
+	.panel .subtitle { grid-column: 1 / -1; grid-row: 5; padding-bottom: 8px; }
+	/* The Settings box: centered in the wide panel, with a height limit so it stays
+	   inside the panel; its content scrolls under the pinned header. */
+	.settings {
+		left: 50%;
+		right: auto;
+		width: 600px;
+		top: 40px;
+		max-height: 300px;
+		overflow-y: auto;
+		box-sizing: border-box;
+		transform: translateX(-50%);
+	}
+}
 </style>
 </head>
 
@@ -522,7 +598,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=141">
+	<img src="images/gui/splash.jpg?v=142">
 </div>
 
 <script>
@@ -1266,7 +1342,8 @@ function fit_screen() {
 	var widthscale=document.documentElement.clientWidth/panel.offsetWidth;
 	var heightscale=document.documentElement.clientHeight/natural;
 	var scale=Math.min(widthscale,heightscale);
-	if(widthscale<=heightscale) {
+	// No spread in landscape: its layout has no gaps to share the spare height out to.
+	if(widthscale<=heightscale && !is_landscape()) {
 		var extra=Math.min(document.documentElement.clientHeight/scale-natural,natural*0.4);
 		panel.style.setProperty("--extra",extra+"px");
 	}
@@ -1279,7 +1356,13 @@ function fit_screen() {
 	panel.style.top=(document.documentElement.clientHeight-panel.offsetHeight*scale)/2+"px";
 }
 
-// SETTINGS and CLOSE buttons: shows or hides the Settings box.
+// True on a screen as wide as it is tall or wider (the landscape layout in the CSS
+// uses the same test, (min-aspect-ratio: 1/1)).
+function is_landscape() {
+	return window.matchMedia("(min-aspect-ratio: 1/1)").matches;
+}
+
+// SETTINGS button and the X in the Settings box header: shows or hides the box.
 function toggle_settings() {
 	var box=document.getElementById("settings");
 	box.style.display=(box.style.display=="block")?"none":"block";
@@ -1287,13 +1370,14 @@ function toggle_settings() {
 	fit_screen();
 }
 
-// The open Settings box (150px from the top, about 430px tall) is taller than the
-// Basic panel, which on a short (landscape) screen would leave CLOSE below the
-// bottom of the screen. So while Settings is open in Basic the panel gets a
-// minimum height that holds the box; closing it, or the Full layout, removes it.
+// The open Settings box (150px from the top, about 390px tall) is taller than the
+// short Basic panel in portrait, so while Settings is open in Basic the panel gets a
+// minimum height that holds the box; closing it, or the Full layout, removes it. Not
+// in landscape: there the box has its own height limit and scrolls (see the landscape
+// CSS), so the panel must not grow and shrink the dice.
 function settings_room() {
 	var open=(document.getElementById("settings").style.display=="block");
-	document.querySelector(".panel").style.minHeight=(open && layout_mode=="basic")?"640px":"";
+	document.querySelector(".panel").style.minHeight=(open && layout_mode=="basic" && !is_landscape())?"640px":"";
 }
 
 </script>
@@ -1731,7 +1815,7 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=141">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=142">
 	</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
@@ -1851,7 +1935,10 @@ function loadpage() {
 
 	<!-- Settings box, hidden until toggle_settings(). The radio ids are read by toggle_dice_*(), toggle_symbols_*() and toggle_sound(), and restored by load_settings(). -->
 	<div id="settings" class="settings">
-		<div class="midtitle">Dice Style</div>
+		<div class="settingsheader">
+			<div class="midtitle">Dice Style</div>
+			<button id="closesettings" class="closex" onclick="toggle_settings()" aria-label="Close settings">X</button>
+		</div>
 		<div class="settingsgrid">
 			<div>
 				<div class="dicetypelineheader">Hero</div>
@@ -1910,10 +1997,9 @@ function loadpage() {
 			<div class="dicetypelineheader">Hero name or class:</div>
 			<div class="dicetypeline"><input type="text" id="heroname" class="heroname" maxlength="16" placeholder="The Bard, Ragnar..." oninput="set_hero_name()"></div>
 		</div>
-		<button id="closesettings" class="button_med" onclick="toggle_settings()">CLOSE</button>
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.41)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.42)</div>
 
 </div>
 
