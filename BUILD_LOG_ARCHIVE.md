@@ -2,6 +2,13 @@
 
 Older Build Log entries moved out of README.md (newest first, append-only). Search here only when needed.
 
+### v1.38 (2026-12-07)
+
+- [x] Five Attack-mode overkill lines replaced with funnier ones (Jon's picks). `index.html`, `HEROQUEST_COMBAT_OUTCOMES.attack.overkillDefense.verbs` only (hero 0 skulls, monster rolls all black shields). Replaced, in slot order 1, 2, 3, 7, 8: "high-fives its own shield", `whispers "Not today" to a breeze`, "sneaks a peek over the shield to see what happened", "checks to see if anyone saw that heroic block", "drops into a combat crouch to look cool". Slots 4, 5, 6 kept as they were. Version buster `?v=138` on all five references, label v1.38.
+- Verification: real app in headless Chromium: 200 draws gave all 8 variants, none over two lines at 320, 360 and 412 wide, 0 JS errors; t19 passes.
+- Not changed on purpose: the Defend-mode (hero) overkill list from v1.37.
+- Needs a real-device check on the Pixel 7: the new lines read well in the strip.
+
 ### v1.37 (2026-12-07)
 
 - [x] Three Defend overkill lines reworded (Jon's picks and own wording). `index.html`, `HEROQUEST_COMBAT_OUTCOMES.defend.overkillDefense.verbs` only (the hero version: monster 0 skulls, hero rolls all white shields): "pirouettes behind a shield, guarding against nothing" became `spins in a tight circle, shield up, yelling "Oh yeah? WHAT NOW?!"`; "blocks an attack that never came" became "blocks nothing, yet takes full credit for it"; "boogies behind the shield with great confidence" became `is muttering, "Ho, ha-ha, guard, turn, parry, dodge, spin, ha, thrust..."`. The two quoted lines are single-quoted JS strings. No new logic, so the template's closing period still follows them (they read `...WHAT NOW?!".` and `...thrust...".`). Version buster `?v=137` on all five references, label v1.37.

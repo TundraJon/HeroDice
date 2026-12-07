@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.42
+Current version: v1.43
 
 ## Build Planner
 
@@ -19,7 +19,13 @@ Defined and ready to build.
 
 ## Build Log
 
-Older entries (v1.0 to v1.37) are in BUILD_LOG_ARCHIVE.md.
+Older entries (v1.0 to v1.38) are in BUILD_LOG_ARCHIVE.md.
+
+### v1.43 (2026-12-07)
+
+- [x] Landscape fixes. `index.html`: parchment turned a quarter turn in landscape (`.panel::before` layer sized from `--pw`/`--ph` set in `fit_screen()`); Sound, Battle text and Layout are three equal columns under Hero, Monster and Move in both orientations (`.settingsgrid` `minmax(0, 1fr)`, `.settingsblocks` `display: contents`, headers on one line); the X is 30x28, same as the count boxes.
+- Worked? Yes, 0 JS errors.
+- Needs a real-device check on the Pixel 7: parchment look in landscape (about 30% stretch), Settings columns at your text size, X tap size.
 
 ### v1.42 (2026-12-07)
 
@@ -56,13 +62,6 @@ Older entries (v1.0 to v1.37) are in BUILD_LOG_ARCHIVE.md.
 - Verification: real app in headless Chromium, 0 JS errors at 412x915 and 320x568. Frame timestamps: each Hero/Monster die flips for about 600-700ms and each Move die about 650-700ms (was about 500 and 450), step gaps grow as specified, landing times differ between dice, a reset mid-flip leaves no stale face, the battle sentence never shows while a die is still flipping. Regression t13, t19, t20, t25, t26 pass. Test notes: the older tests' fixed waits were too short for the longer roll (t25 waits raised) and their queued `Math.random` now skips the stagger's random call, so the queue still feeds only the dice.
 - Not changed on purpose: dice odds, face sequences, tumble or vibration or sound, the shake sound timing.
 - Needs a real-device check on the Pixel 7: the slowing-down feel, that six dice landing one after another doesn't feel too slow, and that Move dice still feel right.
-
-### v1.38 (2026-12-07)
-
-- [x] Five Attack-mode overkill lines replaced with funnier ones (Jon's picks). `index.html`, `HEROQUEST_COMBAT_OUTCOMES.attack.overkillDefense.verbs` only (hero 0 skulls, monster rolls all black shields). Replaced, in slot order 1, 2, 3, 7, 8: "high-fives its own shield", `whispers "Not today" to a breeze`, "sneaks a peek over the shield to see what happened", "checks to see if anyone saw that heroic block", "drops into a combat crouch to look cool". Slots 4, 5, 6 kept as they were. Version buster `?v=138` on all five references, label v1.38.
-- Verification: real app in headless Chromium: 200 draws gave all 8 variants, none over two lines at 320, 360 and 412 wide, 0 JS errors; t19 passes.
-- Not changed on purpose: the Defend-mode (hero) overkill list from v1.37.
-- Needs a real-device check on the Pixel 7: the new lines read well in the strip.
 
 Saved SVG and text reference data is in SAVED_DATA_ARCHIVE.md (live copies are in `index.html`).
 

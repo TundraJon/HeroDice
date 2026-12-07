@@ -4,9 +4,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=142">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=142">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=142">
+<link rel="manifest" href="manifest.webmanifest?v=143">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=143">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=143">
 
 <!-- STYLE -->
 
@@ -423,22 +423,19 @@ body {
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* Sound and Battle text share one row under the dice style columns. 1fr 2fr keeps Battle text starting where the Monster column starts, with the rest of the row as room so its title never wraps at larger text sizes. The Hero name row follows. */
-/* .settingsgrid.soundrow (two classes) so it wins over .settingsgrid below, which comes later in the file */
-.settingsgrid.soundrow {
-	grid-template-columns: 1fr 2fr;
+/* Sound, Battle text and Layout share one row of three equal columns (the .settingsgrid ones), so they sit under Hero, Monster and Move in either orientation. The titles stay on one line. The Hero name row follows. */
+.soundrow .dicetypelineheader {
+	white-space: nowrap;
 }
 
 .settingsrow {
 	margin-top: 10px;
 }
 
-/* Battle text and Layout side by side in the wide cell of the Sound row; Layout
-   drops under Battle text only if the text size is so large they no longer fit. */
+/* Wrapper around Battle text and Layout in the Sound row: display: contents lets
+   each one be a column of the row's grid. */
 .settingsblocks {
-	display: flex;
-	flex-wrap: wrap;
-	column-gap: 14px;
+	display: contents;
 }
 
 /* BASIC LAYOUT (Settings > Layout). The Monster section, the battle strip, the
@@ -475,7 +472,7 @@ body {
 /* Settings columns: Hero, Monster, Move. */
 .settingsgrid {
 	display: grid;
-	grid-template-columns: 1fr 1fr 1fr;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	padding-bottom: 15px;
 }
 
@@ -530,14 +527,15 @@ body {
 
 .closex {
 	position: absolute;
-	top: 8px;
-	right: 8px;
-	width: 38px;
-	height: 38px;
+	top: 10px;
+	right: 10px;
+	width: 30px;
+	height: 28px;
 	padding: 0;
-	font-size: 20px;
+	font-family: "Times New Roman", Times, serif;
+	font-size: 18px;
 	font-weight: bold;
-	line-height: 34px;
+	line-height: 24px;
 	text-align: center;
 	color: #ffffff;
 	background: linear-gradient(to bottom, #9e4545, #9a0c0c 45%, #6a0808);
@@ -557,6 +555,26 @@ body {
    right half empty. The parchment is the same background image, stretched to the
    panel as in portrait. Portrait is untouched: none of this applies to it. */
 @media (min-aspect-ratio: 1/1) {
+	/* The parchment is turned a quarter turn (its top edge on the left) so the
+	   portrait picture fits the wide panel without being squashed. A rotated layer
+	   behind the content: its width is the panel's height and its height the panel's
+	   width (--ph and --pw, set by fit_screen()), centered, then turned. */
+	.panel {
+		background-image: none;
+	}
+	.panel::before {
+		content: "";
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: var(--ph, 0px);
+		height: var(--pw, 0px);
+		transform: translate(-50%, -50%) rotate(-90deg);
+		background-image: url("images/gui/background.png");
+		background-repeat: no-repeat;
+		background-size: 100% 100%;
+		z-index: -1;
+	}
 	.panel {
 		display: grid;
 		box-sizing: border-box;
@@ -598,7 +616,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=142">
+	<img src="images/gui/splash.jpg?v=143">
 </div>
 
 <script>
@@ -1351,6 +1369,8 @@ function fit_screen() {
 	// dice stay packed at the top, the spare parchment sits at the bottom) instead of
 	// leaving black bars. Only when the width is the limit; settings_room() is undone above.
 	if(layout_mode=="basic" && widthscale<=heightscale) panel.style.minHeight=document.documentElement.clientHeight/scale+"px";
+	panel.style.setProperty("--pw",panel.offsetWidth+"px");
+	panel.style.setProperty("--ph",panel.offsetHeight+"px");
 	panel.style.transform="scale("+scale+")";
 	panel.style.left=(document.documentElement.clientWidth-panel.offsetWidth*scale)/2+"px";
 	panel.style.top=(document.documentElement.clientHeight-panel.offsetHeight*scale)/2+"px";
@@ -1815,7 +1835,7 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=142">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=143">
 	</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
@@ -1999,7 +2019,7 @@ function loadpage() {
 		</div>
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.42)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.43)</div>
 
 </div>
 
