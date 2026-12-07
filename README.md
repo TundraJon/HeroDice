@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.34
+Current version: v1.35
 
 ## Build Planner
 
@@ -23,6 +23,13 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.35 (2026-12-07)
+
+- [x] Basic layout: Hero pill and move square hidden (Jon: the pill is built for the Hero and ignores Monster shields, and neither is needed in Basic). `index.html`, `.panel.basic`: `#combattotals` and `#movesquare` added to the `display: none` rule. Full is untouched. Version buster `?v=135` on all five references, label v1.35.
+- Verification: real app in headless Chromium after rolling Hero and Move in Basic: both elements `display: none`, spacing unchanged (Hero-to-Move 38px at 412x915), panel fills the screen, bottom buttons on screen at 412x915, 360x640, 800x400, 0 JS errors. t26 and t20 pass. Screenshot checked.
+- Not changed on purpose: the pill and square still update behind the scenes; the empty third Move slot keeps the dice in the same columns as Full.
+- Needs a real-device check on the Pixel 7: Basic looks clean without the pill and square.
 
 ### v1.34 (2026-12-07)
 

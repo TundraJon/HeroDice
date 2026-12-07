@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=134">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=134">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=134">
+<link rel="manifest" href="manifest.webmanifest?v=135">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=135">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=135">
 </head>
 
 <!-- STYLE -->
@@ -442,13 +442,15 @@ body {
 }
 
 /* BASIC LAYOUT (Settings > Layout). The Monster section, the battle strip, the
-   HERO heading and ROLL BOTH are hidden. The spread weights are the Full ones
+   HERO heading, ROLL BOTH, the Hero pill and the move square are hidden. The spread weights are the Full ones
    (title to Hero 12%, Hero rows 12%, Hero to Move 22%, Move to the buttons 14%);
    the rest of the spare height stays unused at the bottom (cap is 40% as in Full). */
 .panel.basic .monsterdice,
 .panel.basic .battle,
 .panel.basic #herolabel,
-.panel.basic #rolldice {
+.panel.basic #rolldice,
+.panel.basic #combattotals,
+.panel.basic #movesquare {
 	display: none;
 }
 
@@ -518,7 +520,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=134">
+	<img src="images/gui/splash.jpg?v=135">
 </div>
 
 <script>
@@ -1767,7 +1769,7 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=134">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=135">
 	</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
@@ -1949,7 +1951,7 @@ function loadpage() {
 		<button id="closesettings" class="button_med" onclick="toggle_settings()">CLOSE</button>
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.34)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.35)</div>
 
 </div>
 
