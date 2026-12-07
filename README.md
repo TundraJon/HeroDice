@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.32
+Current version: v1.34
 
 ## Build Planner
 
@@ -23,6 +23,13 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.34 (2026-12-07)
+
+- [x] Basic layout spacing (from v1.32 feedback; your pick of option 2). `index.html`: the Basic overrides of the spread weights are removed, so Basic uses Full's (title to Hero 12%, Hero rows 12%, Hero to Move 22%, Move to buttons 14%) and `fit_screen()`'s extra cap is 40% again (was 150% in Basic). So the two Hero dice rows are tight and Move sits right under Hero. In `fit_screen()`, Basic on a width-limited (tall) screen sets the panel `min-height` to the screen height, so the parchment fills the screen with the dice packed at the top and the spare parchment at the bottom (no black bars); `settings_room()` is now called at the start of `fit_screen()` so the Settings minimum is reset each run. Version buster `?v=134` on all five references, label v1.34. (v1.33 was a work-in-progress commit on the work branch only, never on `main`.)
+- Verification: real app in headless Chromium, 0 JS errors. At 412x915 the Hero-to-Move gap is 38px (was over 200px) and the panel fills 0 to 914px; same at 360x640; 800x400 unchanged. t26, t20, t13 pass.
+- Not changed on purpose: Full layout and everything else.
+- Needs a real-device check on the Pixel 7: Basic looks right on the tall screen (tight Hero rows, Move under Hero, parchment to the bottom).
 
 ### v1.32 (2026-12-07)
 
