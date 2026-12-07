@@ -2,6 +2,7 @@
 
 ## Replies
 - Word limits (token budget): builds 100, suggestions/enhancements 150, info Jon asks for 200. Build reply: done, worked?, next step. No chatter between tool calls.
+- Don't detail passed tests. Build reply "Worked? Yes, 0 JS errors." is all that's needed; mention only failures or surprises. Keep unnecessary info to a minimum: Jon is charged per word.
 - Don't mention Planner/Queue clean-up (removing moved or built items). Expected.
 - Decisions: 3 options max, context, my pick.
 
