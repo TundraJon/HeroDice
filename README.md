@@ -9,7 +9,6 @@ For later consideration. Not ready to build.
 
 | # | Item | Notes |
 |---|------|-------|
-| 3 | Fluid layout | Dice sized to the screen, with a separate landscape arrangement |
 
 ## Build Queue
 
@@ -17,6 +16,7 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
+| 3 | Fluid layout: landscape arrangement | **Not yet authorized.** Your pick of mockup A (two columns, seen at 915x412: dice about 78px, fills the screen). When the screen is wider than tall, a separate landscape layout is used; portrait stays exactly as it is in v1.41 (pixel-equal check). Landscape grid (the panel is about 820px wide, then scaled to fit by `fit_screen()` as now): row 1 the logo, small (about 150px max) and centered across the top; row 2 Hero on the left half over Move (Hero first, Move directly under it, together) and Monster on the right half; the battle strip under Monster on the right (so the left column is Hero over Move, the right column is Monster over the strip); bottom row CLEAR ALL and SETTINGS under the Hero half, ROLL BOTH under the Monster half; credit line last. Done with CSS only (a grid on `.panel` under a landscape media query such as `(min-aspect-ratio: 1/1)`, and `.dicecontrols` set to `display: contents` so its three buttons can sit in different cells); no new JS layout code if it can be avoided. Basic in landscape is the same arrangement with the Monster dice, the strip and ROLL BOTH hidden, so the right half is empty (Jon's call; if it looks lopsided, centering the left column is the fallback). Rotating the phone mid-session keeps every die, pill and the sentence (no reset); `fit_screen()` already runs on resize. The parchment: the same `background.png`, not rotated and not swapped, stretched to the panel as it is today (`background-size: 100% 100%`) *(Jon: keep it exactly the same as portrait.)*. It will be a little wider-stretched than in portrait; the mockup looked fine, check by eye on the phone. In landscape the spread extra (`--extra`) must not add gaps (margins zeroed in the landscape rules) *(Added by Claude. Change before authorizing if wanted.)*. The Settings box (150px from the top, built for a 420px-wide panel) is centered horizontally in the wider panel, and while it is open in landscape the panel gets the same minimum height used for Basic (`settings_room()`) so CLOSE stays reachable *(Added by Claude. Change before authorizing if wanted.)*. Not built: the three-column version (dice about 54px with black bars); a different Basic arrangement. Verify: portrait at 412x915, 360x640, 320x568 pixel-equal to v1.41 (credit-line digit aside); landscape at 915x412, 800x400, 667x375 and 1024x600 for Full and Basic: no overlap or clipping, Hero over Move on the left, Monster and strip on the right, buttons under the right halves, Hero name heading, dice size measured; rolling and the battle sentence work in landscape; rotating portrait to landscape and back keeps dice and pills; Settings open in landscape (CLOSE and the name box on screen) and Layout switch works there; Basic landscape; 0 JS errors; screenshots. | v1.42 |
 
 ## Build Log
 
