@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.31
+Current version: v1.32
 
 ## Build Planner
 
@@ -10,10 +10,6 @@ For later consideration. Not ready to build.
 | # | Item | Notes |
 |---|------|-------|
 | 3 | Fluid layout | Dice sized to the screen, with a separate landscape arrangement |
-| 4 | Body Point trackers | Subtract damage automatically |
-| 5 | Attack/defense presets | For each hero and monster |
-| 6 | Roll history | |
-| 8 | Dungeon Master sound effects | Idea from LHN's HeroQuest dice roller |
 | 17 | Decelerating roll timing | Dice currently flip through a fixed face sequence at a flat 100ms (combat) or 75ms (move) per step, and every die starts and lands together. Proposed: one shared roll-animation helper used by all three `resolveDie*` functions, with delays that grow each step (about 50, 70, 100, 150, 230ms), a small random stagger per die so they land one after another, and shuffled flicker faces. Keep the `animid` cancel guard. Possible add-ons, each needing separate approval: tumble/hop/squash CSS motion, vibrate on landing (see #11), a clack sound per face change. Risk: total roll gets a bit longer (about 600-700ms), which may feel slow with six dice. *(Added by Claude. Change before authorizing if wanted.)* |
 | 21 | Page structure fixes | The page has no `<!DOCTYPE html>` or `<html lang>`, and the `<style>` block and `<body>` sit outside a proper `<head>`/`<html>` shape, so browsers run it in quirks mode. Adding a DOCTYPE can change layout (box sizing, line heights, the fit-to-screen scaling), so it needs its own build with before/after screenshots at several screen sizes. Found in the code scan. *(Added by Claude. Change before authorizing if wanted.)* |
 | 22 | Remove duplicated Hero/Monster code | `roll_combatdie` and `roll_monsterdie`, `resolveDieCombat` and `resolveDieMonster`, `roll_combatdice` and `roll_monsterdice`, and the repeated `reset_*` lines are near copies that differ only in names and the style/symbol variables. One shared version taking the side as a parameter would cut about 100 lines and keep future changes in one place. Bigger and riskier than Q11, so its own build with full regression testing. Found in the code scan. *(Added by Claude. Change before authorizing if wanted.)* |
@@ -25,9 +21,16 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| 26 | Basic roller layout | **Not yet authorized.** A Settings option "Layout: Full / Basic", saved in `herodice-settings` (only `"basic"` is accepted on load, anything else is Full). Full stays the default. Basic is the existing screen with a layout class on the page (no new assets or screens): the Monster section is hidden, the "HERO" heading is removed from the Hero section, the battle strip is hidden (it needs a monster), the Hero 💀🛡️ pill stays, and the Move section stays at the bottom. The ROLL BOTH button is not shown (nothing to pair it with); the Hero side button is renamed **ROLL** instead of ROLL HERO (ROLL MOVE keeps its name so the two stay distinct), and the bottom row is just CLEAR ALL and SETTINGS. *(Added by Claude. Change before authorizing if wanted.)* Switching layouts (either way) clears every die, Hero, Monster and Move, the same way `loadpage()` does (the three `reset_*dice()` calls, without the CLEAR ALL sound), so each layout starts empty. *(Jon's call.)* `fit_screen()` is re-run on the switch so the freed height goes back into the spread. The Hero name box and Battle text options stay in Settings but have no visible effect in Basic. *(Added by Claude. Change before authorizing if wanted.)* Where the Layout radios sit in Settings is decided with a mockup at build time (Jon: no new row where one is not needed). Verify: Full unchanged from v1.29 (positions equal), Basic hides Monster, the Hero heading, the strip and ROLL BOTH, ROLL says ROLL, the Hero pill still counts, saved and restored on reload, corrupt value falls back to Full, switching either way leaves every die blank and the pills and strip empty, 0 JS errors, layout at 412x915, 360x640, 320x568 and 800x400, screenshots. | v1.32 |
 
 ## Build Log
+
+### v1.32 (2026-12-07)
+
+- [x] #26 Basic roller layout. `index.html`: new Settings option "Layout: Full / Basic" (radios `layout_full`, `layout_basic`) sitting beside Battle text in a new `.settingsblocks` wrapper (no new row). `var layout_mode`; `apply_layout()` toggles a `basic` class on `.panel` and renames the Hero button ROLL / ROLL HERO; `toggle_layout()` clears every die silently (the three `reset_*dice()` calls), saves, and re-fits; `settings_room()` gives the panel a 640px minimum while Settings is open in Basic so CLOSE stays reachable; `save_settings`/`load_settings` carry `layout` (only `"basic"` accepted); `loadpage` calls `apply_layout()`. `fit_screen()` extra cap is 150% in Basic (was 40%). CSS: `.panel.basic` hides the Monster dice, HERO heading, battle strip and ROLL BOTH, and re-weights the spread (Hero 14 / row gap 20 / Move 46 / buttons 20). Version buster `?v=132` on all five references, label v1.32.
+- Verification: real app in headless Chromium, 0 JS errors. Full unchanged vs v1.31 at 412x915, 360x640, 320x568, 800x400; Basic hides the right parts, pill and move square work, fills the screen, switching clears everything and restores Full positions, saved/restored, corrupt value falls back to Full. Settings suites t13, t19, t20, t25 pass. Screenshots checked.
+- Inconsistency logged, not fixed: at 150% text zoom on 320-wide screens the Battle text and Layout blocks wrap to two lines and the Settings box gets taller (the v1.31 check "Battle text aligned under Monster" already failed at 150% before this build; 100-130% pass).
+- Not changed on purpose: Hero name box and Battle text stay in Settings with no visible effect in Basic; Settings box position.
+- Needs a real-device check on the Pixel 7: Basic spread on a tall phone, Settings in Basic landscape (CLOSE reachable), Layout radios position, switching clears the dice.
 
 ### v1.31 (2026-12-06)
 

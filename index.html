@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=131">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=131">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=131">
+<link rel="manifest" href="manifest.webmanifest?v=132">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=132">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=132">
 </head>
 
 <!-- STYLE -->
@@ -433,6 +433,41 @@ body {
 	margin-top: 10px;
 }
 
+/* Battle text and Layout side by side in the wide cell of the Sound row; Layout
+   drops under Battle text only if the text size is so large they no longer fit. */
+.settingsblocks {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 14px;
+}
+
+/* BASIC LAYOUT (Settings > Layout). The Monster section, the battle strip, the
+   HERO heading and ROLL BOTH are hidden. The spread weights are redone so they
+   still add up to 100% with those gone: title to Hero 14%, Hero rows 20%, Hero to
+   Move 46%, Move to the bottom buttons 20%. */
+.panel.basic .monsterdice,
+.panel.basic .battle,
+.panel.basic #herolabel,
+.panel.basic #rolldice {
+	display: none;
+}
+
+.panel.basic .combatdice {
+	margin-top: calc(var(--extra, 0px) * 0.14);
+}
+
+.panel.basic .combatdice .griddice6 {
+	row-gap: calc(var(--extra, 0px) * 0.20);
+}
+
+.panel.basic .movedice {
+	margin-top: calc(var(--extra, 0px) * 0.46);
+}
+
+.panel.basic .dicecontrols {
+	margin-top: calc(var(--extra, 0px) * 0.20);
+}
+
 /* user-select: none on .settings would stop typing in some mobile browsers */
 .settings input.heroname {
 	box-sizing: border-box;
@@ -499,7 +534,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=131">
+	<img src="images/gui/splash.jpg?v=132">
 </div>
 
 <script>
@@ -564,6 +599,10 @@ var battle_show=true;
 var hero_name="";
 var hero_name_max=16;
 var hero_label_min=11;
+// Settings: "full" (Hero, battle strip, Monster, Move) or "basic" (the same screen
+// with the Monster section, the battle strip, the HERO heading and ROLL BOTH
+// hidden). Saved with the other settings.
+var layout_mode="full";
 </script>
 
 <!-- SOUND EFFECTS -->
@@ -1269,7 +1308,7 @@ function select_count(side,number) {
 // above and below. There the spare height (screen height divided by the scale,
 // minus the panel's natural height) goes into the --extra variable, which the
 // CSS shares out as added gaps between the sections (see .combatdice). It is
-// capped at 40% of the natural height so a very tall screen isn't over-stretched.
+// capped at 40% of the natural height (150% in the Basic layout, which is much shorter) so a very tall screen isn't over-stretched.
 // When the height is the limit (landscape) --extra stays 0 and nothing changes.
 function fit_screen() {
 	var panel=document.querySelector(".panel");
@@ -1279,7 +1318,7 @@ function fit_screen() {
 	var heightscale=document.documentElement.clientHeight/natural;
 	var scale=Math.min(widthscale,heightscale);
 	if(widthscale<=heightscale) {
-		var extra=Math.min(document.documentElement.clientHeight/scale-natural,natural*0.4);
+		var extra=Math.min(document.documentElement.clientHeight/scale-natural,natural*((layout_mode=="basic")?1.5:0.4));
 		panel.style.setProperty("--extra",extra+"px");
 	}
 	panel.style.transform="scale("+scale+")";
@@ -1291,6 +1330,17 @@ function fit_screen() {
 function toggle_settings() {
 	var box=document.getElementById("settings");
 	box.style.display=(box.style.display=="block")?"none":"block";
+	settings_room();
+	fit_screen();
+}
+
+// The open Settings box (150px from the top, about 430px tall) is taller than the
+// Basic panel, which on a short (landscape) screen would leave CLOSE below the
+// bottom of the screen. So while Settings is open in Basic the panel gets a
+// minimum height that holds the box; closing it, or the Full layout, removes it.
+function settings_room() {
+	var open=(document.getElementById("settings").style.display=="block");
+	document.querySelector(".panel").style.minHeight=(open && layout_mode=="basic")?"640px":"";
 }
 
 </script>
@@ -1511,6 +1561,31 @@ function toggle_battletext() {
 	fit_screen();
 }
 
+// Applies layout_mode: the "basic" class on the panel hides the Monster section,
+// the battle strip, the HERO heading and ROLL BOTH (see .panel.basic in the CSS),
+// and the Hero side button reads ROLL instead of ROLL HERO. The heading is measured
+// again because fit_hero_label() can't measure it while it is hidden.
+function apply_layout() {
+	var basic=(layout_mode=="basic");
+	document.querySelector(".panel").classList.toggle("basic",basic);
+	document.getElementById("rollhero").textContent=basic?"ROLL":"ROLL HERO";
+	fit_hero_label();
+}
+
+// Layout Full / Basic radios in Settings. Switching either way clears every die
+// (silently, like loadpage(): no CLEAR ALL sound), so each layout starts empty,
+// then re-measures the spread because the sections changed.
+function toggle_layout() {
+	layout_mode=document.getElementById("layout_basic").checked?"basic":"full";
+	apply_layout();
+	reset_combatdice();
+	reset_monsterdice();
+	reset_movedice();
+	save_settings();
+	settings_room();
+	fit_screen();
+}
+
 // Hero name box in Settings. The sentences use the text exactly as typed (empty
 // means "The hero"); the HERO heading shows it in capitals. Capped at
 // hero_name_max characters.
@@ -1574,7 +1649,8 @@ function save_settings() {
 			sound:sound,
 			battle:battle_mode,
 			battletext:battle_show,
-			heroname:hero_name
+			heroname:hero_name,
+			layout:layout_mode
 		}));
 	} catch(e) {}
 }
@@ -1619,6 +1695,10 @@ function load_settings() {
 		battle_show=false;
 		document.getElementById("battletext_off").checked=true;
 	}
+	if(saved.layout==="basic") {
+		layout_mode="basic";
+		document.getElementById("layout_basic").checked=true;
+	}
 	if(typeof saved.heroname=="string") {
 		hero_name=saved.heroname.trim().slice(0,hero_name_max);
 		document.getElementById("heroname").value=hero_name;
@@ -1657,7 +1737,7 @@ function loadpage() {
 	select_count("monsterdice",dicecount.monsterdice);
 	select_count("movedice",dicecount.movedice);
 	select_battle(battle_mode);
-	fit_hero_label();
+	apply_layout();
 	fit_screen();
 	window.addEventListener("resize",fit_screen);
 	// The heading is measured in the final font: measure again once fonts are in
@@ -1698,7 +1778,7 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=131">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=132">
 	</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
@@ -1860,10 +1940,17 @@ function loadpage() {
 				<div class="dicetypeline"><label><input type="radio" name="sound" id="sound_on" onclick="toggle_sound()" checked> On</label></div>
 				<div class="dicetypeline"><label><input type="radio" name="sound" id="sound_off" onclick="toggle_sound()"> Off</label></div>
 			</div>
-			<div>
-				<div class="dicetypelineheader">Battle text:</div>
-				<div class="dicetypeline"><label><input type="radio" name="battletext" id="battletext_on" onclick="toggle_battletext()" checked> On</label></div>
-				<div class="dicetypeline"><label><input type="radio" name="battletext" id="battletext_off" onclick="toggle_battletext()"> Off</label></div>
+			<div class="settingsblocks">
+				<div>
+					<div class="dicetypelineheader">Battle text:</div>
+					<div class="dicetypeline"><label><input type="radio" name="battletext" id="battletext_on" onclick="toggle_battletext()" checked> On</label></div>
+					<div class="dicetypeline"><label><input type="radio" name="battletext" id="battletext_off" onclick="toggle_battletext()"> Off</label></div>
+				</div>
+				<div>
+					<div class="dicetypelineheader">Layout:</div>
+					<div class="dicetypeline"><label><input type="radio" name="layout" id="layout_full" onclick="toggle_layout()" checked> Full</label></div>
+					<div class="dicetypeline"><label><input type="radio" name="layout" id="layout_basic" onclick="toggle_layout()"> Basic</label></div>
+				</div>
 			</div>
 		</div>
 		<div class="settingsrow">
@@ -1873,7 +1960,7 @@ function loadpage() {
 		<button id="closesettings" class="button_med" onclick="toggle_settings()">CLOSE</button>
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.31)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.32)</div>
 
 </div>
 
