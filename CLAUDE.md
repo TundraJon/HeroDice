@@ -15,6 +15,7 @@
 - Build Log (append-only, numbered; corrections are new entries; README keeps only the last 5 entries, older ones move to `BUILD_LOG_ARCHIVE.md`, which is searched only when needed), Build Queue (full specs, "Not yet authorized"), Build Planner (ideas).
 - Flow: idea > Planner > design > Queue > "go ahead" > build > verify > Log > clear Queue > commit + push.
 - Log entry (short): title, one line of files/functions changed, "Worked? Yes, 0 JS errors." (add only failures or surprises), "needs a real-device check" line. Detail lives in git history. When adding a 6th entry, move the oldest to the archive.
+- Saved SVG/text reference data lives in `SAVED_DATA_ARCHIVE.md`; read only when needed.
 - My own spec choices: *(Added by Claude. Change before authorizing if wanted.)*
 
 ## Working rules
