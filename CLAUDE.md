@@ -12,9 +12,9 @@
 - Bugs and ideas go in Planner/Queue. No unasked fixes, clean-ups, reformatting, or feature changes.
 
 ## README build docs (mine)
-- Build Log (append-only, numbered; corrections are new entries), Build Queue (full specs, "Not yet authorized"), Build Planner (ideas).
+- Build Log (append-only, numbered; corrections are new entries; README keeps only the last 5 entries, older ones move to `BUILD_LOG_ARCHIVE.md`, which is searched only when needed), Build Queue (full specs, "Not yet authorized"), Build Planner (ideas).
 - Flow: idea > Planner > design > Queue > "go ahead" > build > verify > Log > clear Queue > commit + push.
-- Log entry: title, `- [x]` checklist (files, functions), Verification line, "needs a real-device check" list.
+- Log entry (short): title, one line of files/functions changed, "Worked? Yes, 0 JS errors." (add only failures or surprises), "needs a real-device check" line. Detail lives in git history. When adding a 6th entry, move the oldest to the archive.
 - My own spec choices: *(Added by Claude. Change before authorizing if wanted.)*
 
 ## Working rules
