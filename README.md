@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.36
+Current version: v1.37
 
 ## Build Planner
 
@@ -23,6 +23,13 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.37 (2026-12-07)
+
+- [x] Three Defend overkill lines reworded (Jon's picks and own wording). `index.html`, `HEROQUEST_COMBAT_OUTCOMES.defend.overkillDefense.verbs` only (the hero version: monster 0 skulls, hero rolls all white shields): "pirouettes behind a shield, guarding against nothing" became `spins in a tight circle, shield up, yelling "Oh yeah? WHAT NOW?!"`; "blocks an attack that never came" became "blocks nothing, yet takes full credit for it"; "boogies behind the shield with great confidence" became `is muttering, "Ho, ha-ha, guard, turn, parry, dodge, spin, ha, thrust..."`. The two quoted lines are single-quoted JS strings. No new logic, so the template's closing period still follows them (they read `...WHAT NOW?!".` and `...thrust...".`). Version buster `?v=137` on all five references, label v1.37.
+- Verification: real app in headless Chromium: 200 draws gave all 8 variants, none over two lines at 320, 360 and 412 wide, 0 JS errors; t19 passes.
+- Not changed on purpose: the Attack-mode (monster) overkill bucket shares the same original wording ("pirouettes...", "blocks an attack that never came", "boogies...") and was left alone since you only asked about the hero's.
+- Needs a real-device check on the Pixel 7: the two quoted lines read right with the period after the closing quote.
 
 ### v1.36 (2026-12-07)
 

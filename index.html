@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=136">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=136">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=136">
+<link rel="manifest" href="manifest.webmanifest?v=137">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=137">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=137">
 </head>
 
 <!-- STYLE -->
@@ -520,7 +520,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=136">
+	<img src="images/gui/splash.jpg?v=137">
 </div>
 
 <script>
@@ -1395,7 +1395,7 @@ const HEROQUEST_COMBAT_OUTCOMES = {
 			verbs: ["dodges","evades","ducks","sidesteps","avoids","outmaneuvers","slips past","anticipates"] },
 		overkillDefense: { // monster 0 skulls, yet hero rolls 100% white shields (comedy: the hero dances around for no reason)
 			template: "The foe whiffs entirely while the hero {verb}.",
-			verbs: ["performs a wild interpretive dance of defense","pirouettes behind a shield, guarding against nothing","does a frantic victory jig for no reason","braces dramatically against a light breeze","defends the air with total commitment","flails a shield around in a fit of unnecessary heroics","blocks an attack that never came","boogies behind the shield with great confidence"] },
+			verbs: ["performs a wild interpretive dance of defense",'spins in a tight circle, shield up, yelling "Oh yeah? WHAT NOW?!"',"does a frantic victory jig for no reason","braces dramatically against a light breeze","defends the air with total commitment","flails a shield around in a fit of unnecessary heroics","blocks nothing, yet takes full credit for it",'is muttering, "Ho, ha-ha, guard, turn, parry, dodge, spin, ha, thrust..."'] },
 		allShields: { // monster rolls skulls, hero rolls 100% white shields
 			template: "{hero} executes a flawless defense and {verb} the entire assault.",
 			verbs: ["stonewalls","denies","repels","shuts down","neutralizes","absorbs","turns back","brushes off"] },
@@ -1769,7 +1769,7 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=136">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=137">
 	</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
@@ -1951,7 +1951,7 @@ function loadpage() {
 		<button id="closesettings" class="button_med" onclick="toggle_settings()">CLOSE</button>
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.36)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.37)</div>
 
 </div>
 
