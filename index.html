@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=135">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=135">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=135">
+<link rel="manifest" href="manifest.webmanifest?v=136">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=136">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=136">
 </head>
 
 <!-- STYLE -->
@@ -177,9 +177,9 @@
 	font-size: 14px;
 	font-weight: bold;
 	line-height: 14px;
-	color: #fff4dc;
-	background: linear-gradient(to bottom, #8a6038, #5a3a1e 45%, #3f2813);
-	border: 1px solid #2e1c0b;
+	color: var(--pill-pip, #ffffff);
+	background: linear-gradient(to bottom, var(--pill-top, #9e4545), var(--pill-mid, #9a0c0c) 45%, var(--pill-low, #6a0808));
+	border: 1px solid var(--pill-edge, #3b0606);
 	border-radius: 8px;
 }
 
@@ -520,7 +520,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=135">
+	<img src="images/gui/splash.jpg?v=136">
 </div>
 
 <script>
@@ -1769,7 +1769,7 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=135">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=136">
 	</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
@@ -1951,7 +1951,7 @@ function loadpage() {
 		<button id="closesettings" class="button_med" onclick="toggle_settings()">CLOSE</button>
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.35)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.36)</div>
 
 </div>
 

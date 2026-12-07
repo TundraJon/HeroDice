@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.35
+Current version: v1.36
 
 ## Build Planner
 
@@ -23,6 +23,13 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.36 (2026-12-07)
+
+- [x] Move square total chip uses the same pill colors as the Hero and Monster totals pills (your pick of option 1). `index.html`, `.movesquare_total`: text, background gradient and border now use the `--pill-pip`, `--pill-top`, `--pill-mid`, `--pill-low` and `--pill-edge` variables (same fallbacks as `.totals`), so it follows the dice color style. Size, position and shape unchanged. Version buster `?v=136` on all five references, label v1.36.
+- Verification: real app in headless Chromium: the chip's background and text color equal the Hero pill's, 0 JS errors, screenshot checked (number reads clearly). Note: my test switched the Move style to Frozen but the pill colors stayed the same, so the variable-follows-style link is only checked by reading the CSS, not by a color change.
+- Not changed on purpose: the brown battle math pill, chip size and position.
+- Needs a real-device check on the Pixel 7: chip legibility on the move square, and that it looks right after changing the dice style.
 
 ### v1.35 (2026-12-07)
 
