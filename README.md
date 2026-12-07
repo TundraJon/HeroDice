@@ -65,3 +65,5 @@ Older entries (v1.0 to v1.37) are in BUILD_LOG_ARCHIVE.md.
 - Needs a real-device check on the Pixel 7: the new lines read well in the strip.
 
 Saved SVG and text reference data is in SAVED_DATA_ARCHIVE.md (live copies are in `index.html`).
+
+Dice artwork (SVG sheets, colors, die recipes) for reuse is in SVG_FILES_USED.md.
