@@ -3,9 +3,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=138">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=138">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=138">
+<link rel="manifest" href="manifest.webmanifest?v=139">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=139">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=139">
 </head>
 
 <!-- STYLE -->
@@ -520,7 +520,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=138">
+	<img src="images/gui/splash.jpg?v=139">
 </div>
 
 <script>
@@ -1142,8 +1142,27 @@ function roll_movediesingle(dienumber) {
 	roll_movedie(dienumber);
 }
 
+// Shared flip animation for all three kinds of die. Shows each face in turn with
+// a growing pause after it (the delays arrays below), so the die slows down as it
+// lands, then the real result. A random 0-100 ms is added to the first pause so a
+// group of dice lands one after another instead of all together. The first face
+// shows at once (it blanks the old result). Every wait is followed by the animid
+// check, so a newer roll or a reset of this die ends the old animation (the caller
+// re-checks animid after this returns and only then records the result).
+var roll_delays_combat=[50,70,100,150,230];
+var roll_delays_move=[40,55,75,100,150,230];
+async function flip_die(image,animid,delays,faces,show,result) {
+	var offset=Math.floor(Math.random()*101);
+	for(var i=0;i<faces.length;i++) {
+		show(faces[i]);
+		await sleep(delays[i]+((i==0)?offset:0));
+		if(animid!=image.animid) return;
+	}
+	show(result);
+}
+
 // Flip animation for a Hero combat die: blank, skull, monster shield, skull,
-// hero shield at 100 ms each, then the real result. animid is stored on the
+// hero shield (timing in flip_die()), then the real result. animid is stored on the
 // <img> and every step checks it is still the latest, so a newer roll or a reset
 // of this die ends the old animation instead of letting it overwrite the new face.
 async function resolveDieCombat(image,face) {
@@ -1152,22 +1171,9 @@ async function resolveDieCombat(image,face) {
 	image.flipping=true;
 	image.classList.remove("unused");
 	update_totals("combatdice");
-	show_combat(image,dicestyle_hero,symbols_hero,"blank");
-	await sleep(100);
+	await flip_die(image,animid,roll_delays_combat,["blank","skull","monster","skull","shield"],
+		function(f) { show_combat(image,dicestyle_hero,symbols_hero,f); },face);
 	if(animid!=image.animid) return;
-	show_combat(image,dicestyle_hero,symbols_hero,"skull");
-	await sleep(100);
-	if(animid!=image.animid) return;
-	show_combat(image,dicestyle_hero,symbols_hero,"monster");
-	await sleep(100);
-	if(animid!=image.animid) return;
-	show_combat(image,dicestyle_hero,symbols_hero,"skull");
-	await sleep(100);
-	if(animid!=image.animid) return;
-	show_combat(image,dicestyle_hero,symbols_hero,"shield");
-	await sleep(100);
-	if(animid!=image.animid) return;
-	show_combat(image,dicestyle_hero,symbols_hero,face);
 	image.result=face;
 	image.flipping=false;
 	update_totals("combatdice");
@@ -1180,28 +1186,15 @@ async function resolveDieMonster(image,face) {
 	image.flipping=true;
 	image.classList.remove("unused");
 	update_totals("monsterdice");
-	show_combat(image,dicestyle_monster,symbols_monster,"blank");
-	await sleep(100);
+	await flip_die(image,animid,roll_delays_combat,["blank","skull","monster","skull","shield"],
+		function(f) { show_combat(image,dicestyle_monster,symbols_monster,f); },face);
 	if(animid!=image.animid) return;
-	show_combat(image,dicestyle_monster,symbols_monster,"skull");
-	await sleep(100);
-	if(animid!=image.animid) return;
-	show_combat(image,dicestyle_monster,symbols_monster,"monster");
-	await sleep(100);
-	if(animid!=image.animid) return;
-	show_combat(image,dicestyle_monster,symbols_monster,"skull");
-	await sleep(100);
-	if(animid!=image.animid) return;
-	show_combat(image,dicestyle_monster,symbols_monster,"shield");
-	await sleep(100);
-	if(animid!=image.animid) return;
-	show_combat(image,dicestyle_monster,symbols_monster,face);
 	image.result=face;
 	image.flipping=false;
 	update_totals("monsterdice");
 }
 
-// Flip animation for a Move die: faces 4, 2, 6, 5, 1, 3 at 75 ms each, then the
+// Flip animation for a Move die: faces 4, 2, 6, 5, 1, 3 (timing in flip_die()), then the
 // real result. Same animid check as resolveDieCombat().
 async function resolveDieMove(image,face) {
 	var animid=image.animid=(image.animid||0)+1;
@@ -1209,25 +1202,9 @@ async function resolveDieMove(image,face) {
 	image.flipping=true;
 	image.classList.remove("unused");
 	update_move_total();
-	show_move(image,dicestyle_move,4);
-	await sleep(75);
+	await flip_die(image,animid,roll_delays_move,[4,2,6,5,1,3],
+		function(f) { show_move(image,dicestyle_move,f); },face);
 	if(animid!=image.animid) return;
-	show_move(image,dicestyle_move,2);
-	await sleep(75);
-	if(animid!=image.animid) return;
-	show_move(image,dicestyle_move,6);
-	await sleep(75);
-	if(animid!=image.animid) return;
-	show_move(image,dicestyle_move,5);
-	await sleep(75);
-	if(animid!=image.animid) return;
-	show_move(image,dicestyle_move,1);
-	await sleep(75);
-	if(animid!=image.animid) return;
-	show_move(image,dicestyle_move,3);
-	await sleep(75);
-	if(animid!=image.animid) return;
-	show_move(image,dicestyle_move,face);
 	image.result=face;
 	image.flipping=false;
 	update_move_total();
@@ -1769,7 +1746,7 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=138">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=139">
 	</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
@@ -1951,7 +1928,7 @@ function loadpage() {
 		<button id="closesettings" class="button_med" onclick="toggle_settings()">CLOSE</button>
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.38)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.39)</div>
 
 </div>
 

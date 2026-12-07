@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.38
+Current version: v1.39
 
 ## Build Planner
 
@@ -20,9 +20,15 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| 17 | Decelerating roll timing | **Not yet authorized.** Today each die flips through its faces at a flat 100ms (Hero/Monster: blank, skull, monster, skull, shield) or 75ms (Move: 4, 2, 6, 5, 1, 3) per step and all dice land together. Change: one shared roll-animation helper used by `resolveDieCombat`, `resolveDieMonster` and `resolveDieMove` (they keep their names and signatures, and each passes its own show function, face sequence and total-update call), with delays that grow each step so the dice slow down as they land: Hero/Monster 50, 70, 100, 150, 230ms, Move 40, 55, 75, 100, 150, 230ms *(Added by Claude. Change before authorizing if wanted.)*, plus a small random start offset per die (0 to 100ms *(Added by Claude. Change before authorizing if wanted.)*) so the dice land one after another. Face sequences stay exactly as they are (no shuffling). Kept exactly: `animid` cancel guard checked after every wait, `image.result=null` and `image.flipping=true` set immediately (before the offset, so the battle text and pills still wait for the last die), `unused` removed, the `update_totals` / `update_move_total` calls at the start and at landing, the dice odds. Not added: tumble or hop motion, vibration, per-face sound (each would need its own approval). Roll length goes from about 500ms to about 700-800ms. Verify: odds unchanged, every die still ends on its rolled face, a new roll or CLEAR ALL mid-flip cancels cleanly (no stale face), single-die click rolls work, battle sentence and pills appear only after the last die lands, ROLL BOTH still lands everything, 0 JS errors, timing measured (steps grow, landing order staggered), tests t13 and t19 plus a Hero, Monster and Move roll check at 412x915 and 320x568. | v1.39 |
 
 ## Build Log
+
+### v1.39 (2026-12-07)
+
+- [x] #17 Decelerating roll timing. `index.html`: new shared `flip_die(image,animid,delays,faces,show,result)` plus `roll_delays_combat` (50, 70, 100, 150, 230ms) and `roll_delays_move` (40, 55, 75, 100, 150, 230ms). `resolveDieCombat`, `resolveDieMonster` and `resolveDieMove` now call it instead of their own chains of `show` / `sleep` / `animid` checks (names and signatures unchanged; each passes its own show function and the same face sequences as before). A random 0 to 100ms is added to the first pause of each die, so dice land one after another. Kept: the `animid` guard (checked after every wait, and again by the caller before it records the result), `result=null` and `flipping=true` set immediately, `unused` removed, the totals updates at start and landing, the dice odds (untouched). Version buster `?v=139` on all five references, label v1.39.
+- Verification: real app in headless Chromium, 0 JS errors at 412x915 and 320x568. Frame timestamps: each Hero/Monster die flips for about 600-700ms and each Move die about 650-700ms (was about 500 and 450), step gaps grow as specified, landing times differ between dice, a reset mid-flip leaves no stale face, the battle sentence never shows while a die is still flipping. Regression t13, t19, t20, t25, t26 pass. Test notes: the older tests' fixed waits were too short for the longer roll (t25 waits raised) and their queued `Math.random` now skips the stagger's random call, so the queue still feeds only the dice.
+- Not changed on purpose: dice odds, face sequences, tumble or vibration or sound, the shake sound timing.
+- Needs a real-device check on the Pixel 7: the slowing-down feel, that six dice landing one after another doesn't feel too slow, and that Move dice still feel right.
 
 ### v1.38 (2026-12-07)
 
