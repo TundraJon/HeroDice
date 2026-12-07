@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.37
+Current version: v1.38
 
 ## Build Planner
 
@@ -23,6 +23,13 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.38 (2026-12-07)
+
+- [x] Five Attack-mode overkill lines replaced with funnier ones (Jon's picks). `index.html`, `HEROQUEST_COMBAT_OUTCOMES.attack.overkillDefense.verbs` only (hero 0 skulls, monster rolls all black shields). Replaced, in slot order 1, 2, 3, 7, 8: "high-fives its own shield", `whispers "Not today" to a breeze`, "sneaks a peek over the shield to see what happened", "checks to see if anyone saw that heroic block", "drops into a combat crouch to look cool". Slots 4, 5, 6 kept as they were. Version buster `?v=138` on all five references, label v1.38.
+- Verification: real app in headless Chromium: 200 draws gave all 8 variants, none over two lines at 320, 360 and 412 wide, 0 JS errors; t19 passes.
+- Not changed on purpose: the Defend-mode (hero) overkill list from v1.37.
+- Needs a real-device check on the Pixel 7: the new lines read well in the strip.
 
 ### v1.37 (2026-12-07)
 
