@@ -10,7 +10,6 @@ For later consideration. Not ready to build.
 | # | Item | Notes |
 |---|------|-------|
 | 3 | Fluid layout | Dice sized to the screen, with a separate landscape arrangement |
-| 24 | Cache the generated die faces | Every flip frame calls `show_combat` / `show_move`, which re-reads the symbol markup, rebuilds the SVG and runs `encodeURIComponent` on it, including the large "new" skull paths. Proposed: build each face's data URL once and reuse it, keyed by style, symbol set and face (about 40 combat faces, plus the move faces per style). Dice odds and animation stay as they are. Not measured yet: first time a roll on a slow phone (or a profile) to see if it is worth doing. Came from the dice-roll review: the roll itself (`Math.floor(6*Math.random())+1`) is uniform and needs no change, and a shuffle bag or `crypto` would not help a table game. *(Added by Claude.)* |
 
 ## Build Queue
 
