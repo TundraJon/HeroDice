@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.39
+Current version: v1.40
 
 ## Build Planner
 
@@ -10,7 +10,6 @@ For later consideration. Not ready to build.
 | # | Item | Notes |
 |---|------|-------|
 | 3 | Fluid layout | Dice sized to the screen, with a separate landscape arrangement |
-| 21 | Page structure fixes | The page has no `<!DOCTYPE html>` or `<html lang>`, and the `<style>` block and `<body>` sit outside a proper `<head>`/`<html>` shape, so browsers run it in quirks mode. Adding a DOCTYPE can change layout (box sizing, line heights, the fit-to-screen scaling), so it needs its own build with before/after screenshots at several screen sizes. Found in the code scan. *(Added by Claude. Change before authorizing if wanted.)* |
 | 22 | Remove duplicated Hero/Monster code | `roll_combatdie` and `roll_monsterdie`, `resolveDieCombat` and `resolveDieMonster`, `roll_combatdice` and `roll_monsterdice`, and the repeated `reset_*` lines are near copies that differ only in names and the style/symbol variables. One shared version taking the side as a parameter would cut about 100 lines and keep future changes in one place. Bigger and riskier than Q11, so its own build with full regression testing. Found in the code scan. *(Added by Claude. Change before authorizing if wanted.)* |
 | 24 | Cache the generated die faces | Every flip frame calls `show_combat` / `show_move`, which re-reads the symbol markup, rebuilds the SVG and runs `encodeURIComponent` on it, including the large "new" skull paths. Proposed: build each face's data URL once and reuse it, keyed by style, symbol set and face (about 40 combat faces, plus the move faces per style). Dice odds and animation stay as they are. Not measured yet: first time a roll on a slow phone (or a profile) to see if it is worth doing. Came from the dice-roll review: the roll itself (`Math.floor(6*Math.random())+1`) is uniform and needs no change, and a shuffle bag or `crypto` would not help a table game. *(Added by Claude.)* |
 
@@ -22,6 +21,16 @@ Defined and ready to build.
 |---|------|------------|----------------|
 
 ## Build Log
+
+### v1.40 (2026-12-07)
+
+- [x] #21 Page structure fixes (your pick of option 1, accepting the small shifts). `index.html`: added `<!DOCTYPE html>` and `<html lang="en">`; the `<style>` block (with its `<!-- STYLE -->` comment) moved inside `<head>` (it sat between `</head>` and `<body>`). The page now runs in standards mode (`document.compatMode` was `BackCompat`, now `CSS1Compat`).
+- [x] Hero defend overkill line: `is muttering, "Ho, ha-ha, ..."` is now `mutters, "Ho, ha-ha, ..."` (`HEROQUEST_COMBAT_OUTCOMES.defend.overkillDefense.verbs`, from your request).
+- Version buster `?v=140` on all five references, label v1.40.
+- Verification: real app in headless Chromium, 0 JS errors; before/after screenshots at 412x915, 360x640, 320x568 and 800x400 in four states (plain, rolled, Basic, Settings open). Horizontal positions and die sizes are identical; at 412x915 the Hero row sits about 5px lower, Monster about 3px, Move about 1px, the bottom buttons and credit line did not move; nothing overlaps or clips. Tests t13, t19, t20, t25 and the roll-timing check pass. The t26 "Full unchanged vs v1.31" position checks fail by design (the shifts above); its other checks pass.
+- Inconsistency logged, not fixed: t24's 150% text-zoom check (Battle text aligned under Monster) fails as it did before this build.
+- Not changed on purpose: no CSS compensation for the shifts, the rest of the page.
+- Needs a real-device check on the Pixel 7: the layout looks right (spacing above the Hero row slightly larger), Settings box still lines up, landscape unchanged in feel.
 
 ### v1.39 (2026-12-07)
 
