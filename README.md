@@ -1,7 +1,7 @@
 # HeroDice
 HeroQuest Dice Roller
 
-Current version: v1.40
+Current version: v1.41
 
 ## Build Planner
 
@@ -18,9 +18,16 @@ Defined and ready to build.
 
 | # | Item | Definition | Target version |
 |---|------|------------|----------------|
-| 22 | Remove duplicated Hero/Monster code | **Not yet authorized.** Your pick of option 1: a shared core with the old names kept as one-line wrappers. A small side table describes the two groups (Hero: group `combatdice`, die ids `combatdie1-6`, pending counter `pendingroll.combat`, style `dicestyle_hero`, symbols `symbols_hero`; Monster: `monsterdice`, `monsterdie1-6`, `pendingroll.monster`, `dicestyle_monster`, `symbols_monster`; the style and symbol values are read when used, not copied, because the settings change them). Shared functions taking the side: reset (animid bump on all six dice, blank face, `clear_results`), single-die roll (same odds: 1 skull... 4-6 skull, 2-3 shield, 1 monster, exactly one `Math.random` call per die), roll group (highest die first, `sfx_dice`), flip resolve (calls `flip_die`, same `animid` guard, same totals call), ROLL button flow (shake, 600ms wait, `pendingroll` check), the Style radios (`toggle_dice_hero` / `toggle_dice_monster`). Kept unchanged so the HTML buttons and every existing call work: `reset_combatdice`, `reset_monsterdice`, `roll_combatdie`, `roll_monsterdie`, `roll_combatdice`, `roll_monsterdice`, `resolveDieCombat`, `resolveDieMonster`, `roll_combatdiemulti`, `roll_monsterdiemulti`, `roll_combatdiesingle`, `roll_monsterdiesingle`, `toggle_dice_hero`, `toggle_dice_monster`, `roll_both`, as thin wrappers. The Move group stays separate (different dice count, odds and faces). No behavior change at all: same sounds, same order of random calls, same cancel behavior. About 100 fewer lines. *(Added by Claude. Change before authorizing if wanted.)* Verify: the existing suites t13, t19, t20, t25, t26 and the roll-timing check all still pass with no edits to them; odds identical with a queued `Math.random` (Hero, Monster, ROLL BOTH, single-die tap, mid-flip CLEAR ALL and a style change cancel cleanly, no stale faces); the order Math.random is consumed is unchanged; battle sentence and pills still wait for the last die; 0 JS errors at 412x915 and 320x568; screenshots equal before and after. | v1.41 |
 
 ## Build Log
+
+### v1.41 (2026-12-07)
+
+- [x] #22 Shared Hero/Monster code (your pick of option 1). `index.html`: new `side_style(side)`, `side_symbols(side)`, `reset_side(side)`, `roll_side_die(side,n)`, `roll_side_dice(side,count)`, `resolve_side_die(side,image,face)`, `roll_side_multi(side,count)` and `style_from_radios(prefix)`, with `side` being `"combat"` or `"monster"` (also the `pendingroll` key, the die id prefix, and with "dice" added the group name). The old functions `reset_combatdice`, `reset_monsterdice`, `roll_combatdie`, `roll_monsterdie`, `roll_combatdice`, `roll_monsterdice`, `resolveDieCombat`, `resolveDieMonster`, `roll_combatdiemulti`, `roll_monsterdiemulti`, `toggle_dice_hero` and `toggle_dice_monster` keep their names as one-line wrappers; `roll_*diesingle`, `roll_both`, the Move group and all HTML are untouched. Version buster `?v=141` on all five references, label v1.41.
+- Verification: real app in headless Chromium, 0 JS errors. Old (v1.40) and new run through the same queued `Math.random` sequences give identical results in every case: ROLL HERO, ROLL MONSTER, ROLL BOTH, single-die taps, a mid-flip CLEAR ALL, a style change during a pending roll (dice states, sentence, math line, both pills, and the new die image all equal). Suites t13, t19, t20, t25, t26 and the roll-timing check pass. Screenshots at 412x915, 360x640, 320x568 and 800x400 in four states match v1.40 except the version digit in the credit line.
+- Correction to the estimate: the spec said about 100 fewer lines. Actual is about 17 fewer (122 added, 139 removed) because of the new comments and the kept wrappers; the gain is one place to change each rule, not size.
+- Not changed on purpose: the Move group, the single-die and ROLL BOTH functions, behavior.
+- Needs a real-device check on the Pixel 7: Hero, Monster, ROLL BOTH and a single-die tap all still work and sound right; changing Hero or Monster style still clears that group.
 
 ### v1.40 (2026-12-07)
 

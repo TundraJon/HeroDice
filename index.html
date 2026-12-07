@@ -4,9 +4,9 @@
 <title>HeroQuest Dice Roller</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211410">
-<link rel="manifest" href="manifest.webmanifest?v=140">
-<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=140">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=140">
+<link rel="manifest" href="manifest.webmanifest?v=141">
+<link rel="icon" type="image/png" href="icons/icon-192-hq.png?v=141">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-hq.png?v=141">
 
 <!-- STYLE -->
 
@@ -522,7 +522,7 @@ body {
 <!-- LAUNCH SPLASH -->
 
 <div id="splash" onclick="hide_splash()">
-	<img src="images/gui/splash.jpg?v=140">
+	<img src="images/gui/splash.jpg?v=141">
 </div>
 
 <script>
@@ -898,44 +898,120 @@ function update_move_total() {
 	box.style.visibility="visible";
 }
 
+// SHARED HERO / MONSTER CODE. The two groups differ only in names and in which
+// style and symbols they use, so the work is done once here, with side being
+// "combat" (Hero) or "monster". The side doubles as the pendingroll key, the
+// die id prefix (combatdie1..6, monsterdie1..6) and, with "dice" added, the
+// group name used by update_totals() and clear_results(). The old per-group
+// function names below stay as one-line wrappers so the buttons and every
+// existing call keep working. The Move group is separate (different odds and faces).
+function side_style(side) {
+	return (side=="combat")?dicestyle_hero:dicestyle_monster;
+}
+
+function side_symbols(side) {
+	return (side=="combat")?symbols_hero:symbols_monster;
+}
+
+// Cancels anything in flight for the group (pendingroll and every die's animid)
+// and blanks all six dice.
+function reset_side(side) {
+	pendingroll[side]++;
+	var i, image;
+	for (i=1; i<=6; i++) {
+		image=document.getElementById(side+"die"+i);
+		image.animid=(image.animid||0)+1;
+	}
+	for (i=1; i<=6; i++) {
+		show_combat(document.getElementById(side+"die"+i),side_style(side),side_symbols(side),"blank");
+	}
+	clear_results(side+"dice");
+}
+
+// One die's result, then its flip animation. Exactly one Math.random call per die.
+function roll_side_die(side,dienumber) {
+	var diescore=0;
+	var dieroll=Math.floor(6*Math.random())+1;
+	if(dieroll>=4) {
+		diescore="skull";
+	} else if(dieroll>=2) {
+		diescore="shield";
+	} else if(dieroll==1) {
+		diescore="monster";
+	} else {
+		// Never reached: dieroll is always 1 to 6.
+		diescore="blank";
+	}
+	resolve_side_die(side,document.getElementById(side+"die"+dienumber),diescore);
+}
+
+// Blanks the group, rolls dice 1 to dicetoroll (maximum 6, highest first) and
+// plays one dice sound for the whole batch.
+function roll_side_dice(side,dicetoroll) {
+	reset_side(side);
+	dicetoroll=parseInt(dicetoroll);
+	if(dicetoroll>6) {
+		dicetoroll=6;
+	}
+	for (let i=dicetoroll; i>0; i--) {
+		roll_side_die(side,i);
+	}
+	sfx_dice(dicetoroll);
+}
+
+// Flip animation for one die of the group, then the real result (see flip_die()).
+async function resolve_side_die(side,image,face) {
+	var animid=image.animid=(image.animid||0)+1;
+	image.result=null;
+	image.flipping=true;
+	image.classList.remove("unused");
+	update_totals(side+"dice");
+	await flip_die(image,animid,roll_delays_combat,["blank","skull","monster","skull","shield"],
+		function(f) { show_combat(image,side_style(side),side_symbols(side),f); },face);
+	if(animid!=image.animid) return;
+	image.result=face;
+	image.flipping=false;
+	update_totals(side+"dice");
+}
+
+// ROLL button for the group: takes the next pendingroll number, plays the shake
+// sound, waits 600 ms, and only rolls if no CLEAR ALL, style change or newer
+// press took a number in the meantime.
+async function roll_side_multi(side,dicetoroll) {
+	var rollid=++pendingroll[side];
+	sfx_shake();
+	await sleep(600);
+	if(rollid!=pendingroll[side]) return;
+	roll_side_dice(side,dicetoroll);
+}
+
+// Maps the checked Style radio of a group (ids prefix_tfh, prefix_fl, prefix_veil,
+// prefix_jungle) to a style key; Core ("hq21") if none of them is checked.
+function style_from_radios(prefix) {
+	if(document.getElementById(prefix+'_tfh').checked) {
+		return "tfh";
+	} else if(document.getElementById(prefix+'_fl').checked) {
+		return "fl";
+	} else if(document.getElementById(prefix+'_veil').checked) {
+		return "veil";
+	} else if(document.getElementById(prefix+'_jungle').checked) {
+		return "jod";
+	}
+	return "hq21";
+}
+
 // Blanks all six Hero dice and cancels anything in flight for them. The counter
 // bump cancels a roll still waiting out its shake. Each die's animid bump
 // cancels a flip animation still running on it (see resolveDieCombat). The ids
 // combatdie1 to combatdie6 are the <img> elements; browsers expose element ids
 // as globals, so they are used directly. Every roll starts with this call too.
 function reset_combatdice() {
-	pendingroll.combat++;
-	combatdie1.animid=(combatdie1.animid||0)+1;
-	combatdie2.animid=(combatdie2.animid||0)+1;
-	combatdie3.animid=(combatdie3.animid||0)+1;
-	combatdie4.animid=(combatdie4.animid||0)+1;
-	combatdie5.animid=(combatdie5.animid||0)+1;
-	combatdie6.animid=(combatdie6.animid||0)+1;
-	show_combat(combatdie1,dicestyle_hero,symbols_hero,"blank");
-	show_combat(combatdie2,dicestyle_hero,symbols_hero,"blank");
-	show_combat(combatdie3,dicestyle_hero,symbols_hero,"blank");
-	show_combat(combatdie4,dicestyle_hero,symbols_hero,"blank");
-	show_combat(combatdie5,dicestyle_hero,symbols_hero,"blank");
-	show_combat(combatdie6,dicestyle_hero,symbols_hero,"blank");
-	clear_results("combatdice");
+	reset_side("combat");
 }
 
 // Same as reset_combatdice() for the six Monster dice.
 function reset_monsterdice() {
-	pendingroll.monster++;
-	monsterdie1.animid=(monsterdie1.animid||0)+1;
-	monsterdie2.animid=(monsterdie2.animid||0)+1;
-	monsterdie3.animid=(monsterdie3.animid||0)+1;
-	monsterdie4.animid=(monsterdie4.animid||0)+1;
-	monsterdie5.animid=(monsterdie5.animid||0)+1;
-	monsterdie6.animid=(monsterdie6.animid||0)+1;
-	show_combat(monsterdie1,dicestyle_monster,symbols_monster,"blank");
-	show_combat(monsterdie2,dicestyle_monster,symbols_monster,"blank");
-	show_combat(monsterdie3,dicestyle_monster,symbols_monster,"blank");
-	show_combat(monsterdie4,dicestyle_monster,symbols_monster,"blank");
-	show_combat(monsterdie5,dicestyle_monster,symbols_monster,"blank");
-	show_combat(monsterdie6,dicestyle_monster,symbols_monster,"blank");
-	clear_results("monsterdice");
+	reset_side("monster");
 }
 
 // Same as reset_combatdice() for the two Move dice.
@@ -973,33 +1049,13 @@ function set_pill_colors() {
 // ("hq21") is the fallback if none of the others is checked. The Monster and
 // Move versions below work the same way.
 function toggle_dice_hero() {
-	if(document.getElementById('dice_hero_tfh').checked) {
-		dicestyle_hero="tfh";
-	} else if(document.getElementById('dice_hero_fl').checked) {
-		dicestyle_hero="fl";
-	} else if(document.getElementById('dice_hero_veil').checked) {
-		dicestyle_hero="veil";
-	} else if(document.getElementById('dice_hero_jungle').checked) {
-		dicestyle_hero="jod";
-	} else {
-		dicestyle_hero="hq21";
-	}
+	dicestyle_hero=style_from_radios("dice_hero");
 	reset_combatdice();
 	save_settings();
 }
 
 function toggle_dice_monster() {
-	if(document.getElementById('dice_monster_tfh').checked) {
-		dicestyle_monster="tfh";
-	} else if(document.getElementById('dice_monster_fl').checked) {
-		dicestyle_monster="fl";
-	} else if(document.getElementById('dice_monster_veil').checked) {
-		dicestyle_monster="veil";
-	} else if(document.getElementById('dice_monster_jungle').checked) {
-		dicestyle_monster="jod";
-	} else {
-		dicestyle_monster="hq21";
-	}
+	dicestyle_monster=style_from_radios("dice_monster");
 	reset_monsterdice();
 	save_settings();
 }
@@ -1037,39 +1093,12 @@ function toggle_dice_move() {
 // Combat die odds: a roll of 1-6, each equally likely. 4-6 is a skull (3 in 6),
 // 2-3 a hero shield (2 in 6), 1 a monster shield (1 in 6).
 function roll_combatdie(dienumber) {
-	var combatdie="combatdie"+dienumber+"";
-	var diescore=0;
-	var dieroll=Math.floor(6*Math.random())+1;
-	if(dieroll>=4) {
-		diescore="skull";
-	} else if(dieroll>=2) {
-		diescore="shield";
-	} else if(dieroll==1) {
-		diescore="monster";
-	} else {
-		// Never reached: dieroll is always 1 to 6.
-		diescore="blank";
-	}
-	var combatdieimage=document.getElementById(combatdie);
-	resolveDieCombat(combatdieimage,diescore);
+	roll_side_die("combat",dienumber);
 }
 
 // Same odds as roll_combatdie(), for the Monster group.
 function roll_monsterdie(dienumber) {
-	var combatdie="monsterdie"+dienumber+"";
-	var diescore=0;
-	var dieroll=Math.floor(6*Math.random())+1;
-	if(dieroll>=4) {
-		diescore="skull";
-	} else if(dieroll>=2) {
-		diescore="shield";
-	} else if(dieroll==1) {
-		diescore="monster";
-	} else {
-		diescore="blank";
-	}
-	var combatdieimage=document.getElementById(combatdie);
-	resolveDieMonster(combatdieimage,diescore);
+	roll_side_die("monster",dienumber);
 }
 
 // Move die: a plain 1-6, each face equally likely.
@@ -1085,31 +1114,13 @@ function roll_movedie(dienumber) {
 
 // Rolls Hero dice 1 to dicetoroll (maximum 6) after blanking the group, and
 // plays one dice sound for the whole batch.
-function roll_combatdice(dicetoroll)
-{
-	reset_combatdice();
-	dicetoroll=parseInt(dicetoroll);
-	if(dicetoroll>6) {
-		dicetoroll=6;
-	}
-	for (let i=dicetoroll; i>0; i--) {
-		roll_combatdie(i);
-	}
-	sfx_dice(dicetoroll);
+function roll_combatdice(dicetoroll) {
+	roll_side_dice("combat",dicetoroll);
 }
 
 // Same as roll_combatdice() for the Monster group.
-function roll_monsterdice(dicetoroll)
-{
-	reset_monsterdice();
-	dicetoroll=parseInt(dicetoroll);
-	if(dicetoroll>6) {
-		dicetoroll=6;
-	}
-	for (let i=dicetoroll; i>0; i--) {
-		roll_monsterdie(i);
-	}
-	sfx_dice(dicetoroll);
+function roll_monsterdice(dicetoroll) {
+	roll_side_dice("monster",dicetoroll);
 }
 
 // Same for the Move group; the maximum is 2.
@@ -1168,32 +1179,12 @@ async function flip_die(image,animid,delays,faces,show,result) {
 // <img> and every step checks it is still the latest, so a newer roll or a reset
 // of this die ends the old animation instead of letting it overwrite the new face.
 async function resolveDieCombat(image,face) {
-	var animid=image.animid=(image.animid||0)+1;
-	image.result=null;
-	image.flipping=true;
-	image.classList.remove("unused");
-	update_totals("combatdice");
-	await flip_die(image,animid,roll_delays_combat,["blank","skull","monster","skull","shield"],
-		function(f) { show_combat(image,dicestyle_hero,symbols_hero,f); },face);
-	if(animid!=image.animid) return;
-	image.result=face;
-	image.flipping=false;
-	update_totals("combatdice");
+	await resolve_side_die("combat",image,face);
 }
 
 // Same as resolveDieCombat() with the Monster style and symbols.
 async function resolveDieMonster(image,face) {
-	var animid=image.animid=(image.animid||0)+1;
-	image.result=null;
-	image.flipping=true;
-	image.classList.remove("unused");
-	update_totals("monsterdice");
-	await flip_die(image,animid,roll_delays_combat,["blank","skull","monster","skull","shield"],
-		function(f) { show_combat(image,dicestyle_monster,symbols_monster,f); },face);
-	if(animid!=image.animid) return;
-	image.result=face;
-	image.flipping=false;
-	update_totals("monsterdice");
+	await resolve_side_die("monster",image,face);
 }
 
 // Flip animation for a Move die: faces 4, 2, 6, 5, 1, 3 (timing in flip_die()), then the
@@ -1216,20 +1207,12 @@ async function resolveDieMove(image,face) {
 // waits 600 ms, and only rolls if no CLEAR ALL, style change or newer press took
 // a number in the meantime.
 async function roll_combatdiemulti(dicetoroll) {
-	var rollid=++pendingroll.combat;
-	sfx_shake();
-	await sleep(600);
-	if(rollid!=pendingroll.combat) return;
-	roll_combatdice(dicetoroll);
+	await roll_side_multi("combat",dicetoroll);
 }
 
 // ROLL MONSTER button. Same as roll_combatdiemulti().
 async function roll_monsterdiemulti(dicetoroll) {
-	var rollid=++pendingroll.monster;
-	sfx_shake();
-	await sleep(600);
-	if(rollid!=pendingroll.monster) return;
-	roll_monsterdice(dicetoroll);
+	await roll_side_multi("monster",dicetoroll);
 }
 
 // ROLL MOVE button. Same as roll_combatdiemulti().
@@ -1748,7 +1731,7 @@ function loadpage() {
 <div class="panel">
 
 	<div class="midtitle">
-		<img class="logo" id="Logo" src="images/gui/logo.png?v=140">
+		<img class="logo" id="Logo" src="images/gui/logo.png?v=141">
 	</div>
 
 	<!-- HERO dice: side cell (count selector and ROLL HERO) plus six dice. Tapping a die rolls only that die. The totals line under ROLL HERO is filled in by update_totals(). -->
@@ -1930,7 +1913,7 @@ function loadpage() {
 		<button id="closesettings" class="button_med" onclick="toggle_settings()">CLOSE</button>
 	</div>
 
-	<div class="subtitle">Created by <a>Jon B.</a> (v1.40)</div>
+	<div class="subtitle">Created by <a>Jon B.</a> (v1.41)</div>
 
 </div>
 
