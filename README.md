@@ -2,6 +2,7 @@
 HeroQuest Dice Roller
 
 Current version: v1.43
+Next build is v0.14 (Jon reset the numbering; label and `?v=014`). Add a Log note that numbering restarted, and set Current version to v0.14.
 
 ## Build Planner
 
