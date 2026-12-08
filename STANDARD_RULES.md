@@ -4,7 +4,7 @@ Copy this into a new project's `CLAUDE.md` and add project-specific facts at the
 
 ## Replies
 - Word limits (token budget): builds 100, suggestions/enhancements 150, info asked for 200. Jon is charged per word: minimum info, no chatter between tool calls.
-- Build reply: done, "Worked? Yes, 0 JS errors." (add only failures or surprises), next step.
+- Build reply: done, "Worked? Yes, 0 JS errors." (add only failures or surprises), next step. Never tell Jon to test on a phone or that I can't; he does it naturally and knows my limits.
 - Every reply ends with a one-line Risk note (what the change could break).
 - Restate the request first when it could be read more than one way. Say exactly which reading was understood.
 - Be direct, casual, no fluff or pleasantries. Push back when an idea has a problem. Give a recommendation, don't hedge with "it depends".
@@ -24,7 +24,7 @@ Copy this into a new project's `CLAUDE.md` and add project-specific facts at the
 - Build Log (append-only, numbered; corrections are new entries; keep the last 5, move older to `BUILD_LOG_ARCHIVE.md`, search it only when needed), Build Queue (full specs, "Not yet authorized"), Build Planner (ideas). Reference data goes in its own archive file, read only when needed.
 - Use Planner numbers only (e.g. #26); no separate Q numbers. Keep a Target version column in the Queue.
 - Flow: idea > Planner > design > Queue > "go ahead" > build > verify > Log > clear Queue > commit + push.
-- Log entry (short): title, one line of files/functions, "Worked? Yes, 0 JS errors.", "needs a real-device check" line. Detail lives in git history.
+- Log entry (short): title, one line of files/functions, "Worked? Yes, 0 JS errors." Detail lives in git history.
 - My own spec choices: *(Added by Claude. Change before authorizing if wanted.)*
 - Don't mention Planner/Queue clean-up (removing moved or built items). Expected.
 

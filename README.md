@@ -26,7 +26,6 @@ Older entries (v1.0 to v1.38) are in BUILD_LOG_ARCHIVE.md.
 
 - [x] Landscape fixes. `index.html`: parchment turned a quarter turn in landscape (`.panel::before` layer sized from `--pw`/`--ph` set in `fit_screen()`); Sound, Battle text and Layout are three equal columns under Hero, Monster and Move in both orientations (`.settingsgrid` `minmax(0, 1fr)`, `.settingsblocks` `display: contents`, headers on one line); the X is 30x28, same as the count boxes.
 - Worked? Yes, 0 JS errors.
-- Needs a real-device check on the Pixel 7: parchment look in landscape (about 30% stretch), Settings columns at your text size, X tap size.
 
 ### v1.42 (2026-12-07)
 
@@ -37,7 +36,6 @@ Older entries (v1.0 to v1.38) are in BUILD_LOG_ARCHIVE.md.
 - Found while testing and fixed in this build: the first pinned header let scrolled text show above the title (sticky `top: 0` stuck below the box's padding); it is now `top: -15px`.
 - Inconsistency logged, not fixed: in landscape Full, when the screen is width-limited (for example 667x375 or 1024x600) the panel is shorter than the screen, so black bars show above and below it. Basic fills the screen height.
 - Not changed on purpose: the Settings layout, Planner, sounds, the Hero/Monster/Move code.
-- Needs a real-device check on the Pixel 7: landscape layout (the dice size and spacing), the parchment stretched wide, the Settings box scrolling and the X in both orientations, rotating the phone mid-roll, Basic landscape with the empty right half.
 
 ### v1.41 (2026-12-07)
 
@@ -45,7 +43,6 @@ Older entries (v1.0 to v1.38) are in BUILD_LOG_ARCHIVE.md.
 - Verification: real app in headless Chromium, 0 JS errors. Old (v1.40) and new run through the same queued `Math.random` sequences give identical results in every case: ROLL HERO, ROLL MONSTER, ROLL BOTH, single-die taps, a mid-flip CLEAR ALL, a style change during a pending roll (dice states, sentence, math line, both pills, and the new die image all equal). Suites t13, t19, t20, t25, t26 and the roll-timing check pass. Screenshots at 412x915, 360x640, 320x568 and 800x400 in four states match v1.40 except the version digit in the credit line.
 - Correction to the estimate: the spec said about 100 fewer lines. Actual is about 17 fewer (122 added, 139 removed) because of the new comments and the kept wrappers; the gain is one place to change each rule, not size.
 - Not changed on purpose: the Move group, the single-die and ROLL BOTH functions, behavior.
-- Needs a real-device check on the Pixel 7: Hero, Monster, ROLL BOTH and a single-die tap all still work and sound right; changing Hero or Monster style still clears that group.
 
 ### v1.40 (2026-12-07)
 
@@ -55,14 +52,12 @@ Older entries (v1.0 to v1.38) are in BUILD_LOG_ARCHIVE.md.
 - Verification: real app in headless Chromium, 0 JS errors; before/after screenshots at 412x915, 360x640, 320x568 and 800x400 in four states (plain, rolled, Basic, Settings open). Horizontal positions and die sizes are identical; at 412x915 the Hero row sits about 5px lower, Monster about 3px, Move about 1px, the bottom buttons and credit line did not move; nothing overlaps or clips. Tests t13, t19, t20, t25 and the roll-timing check pass. The t26 "Full unchanged vs v1.31" position checks fail by design (the shifts above); its other checks pass.
 - Inconsistency logged, not fixed: t24's 150% text-zoom check (Battle text aligned under Monster) fails as it did before this build.
 - Not changed on purpose: no CSS compensation for the shifts, the rest of the page.
-- Needs a real-device check on the Pixel 7: the layout looks right (spacing above the Hero row slightly larger), Settings box still lines up, landscape unchanged in feel.
 
 ### v1.39 (2026-12-07)
 
 - [x] #17 Decelerating roll timing. `index.html`: new shared `flip_die(image,animid,delays,faces,show,result)` plus `roll_delays_combat` (50, 70, 100, 150, 230ms) and `roll_delays_move` (40, 55, 75, 100, 150, 230ms). `resolveDieCombat`, `resolveDieMonster` and `resolveDieMove` now call it instead of their own chains of `show` / `sleep` / `animid` checks (names and signatures unchanged; each passes its own show function and the same face sequences as before). A random 0 to 100ms is added to the first pause of each die, so dice land one after another. Kept: the `animid` guard (checked after every wait, and again by the caller before it records the result), `result=null` and `flipping=true` set immediately, `unused` removed, the totals updates at start and landing, the dice odds (untouched). Version buster `?v=139` on all five references, label v1.39.
 - Verification: real app in headless Chromium, 0 JS errors at 412x915 and 320x568. Frame timestamps: each Hero/Monster die flips for about 600-700ms and each Move die about 650-700ms (was about 500 and 450), step gaps grow as specified, landing times differ between dice, a reset mid-flip leaves no stale face, the battle sentence never shows while a die is still flipping. Regression t13, t19, t20, t25, t26 pass. Test notes: the older tests' fixed waits were too short for the longer roll (t25 waits raised) and their queued `Math.random` now skips the stagger's random call, so the queue still feeds only the dice.
 - Not changed on purpose: dice odds, face sequences, tumble or vibration or sound, the shake sound timing.
-- Needs a real-device check on the Pixel 7: the slowing-down feel, that six dice landing one after another doesn't feel too slow, and that Move dice still feel right.
 
 Saved SVG and text reference data is in SAVED_DATA_ARCHIVE.md (live copies are in `index.html`).
 

@@ -2,7 +2,7 @@
 
 ## Replies
 - Word limits (token budget): builds 100, suggestions/enhancements 150, info Jon asks for 200. Jon is charged per word: minimum info, no chatter between tool calls.
-- Build reply: done, "Worked? Yes, 0 JS errors." (add only failures or surprises), next step.
+- Build reply: done, "Worked? Yes, 0 JS errors." (add only failures or surprises), next step. Never tell Jon to test on a phone or that I can't; he does it naturally and knows my limits.
 - Don't mention Planner/Queue clean-up (removing moved or built items). Expected.
 - Decisions: 3 options max, context, my pick. Options go side by side in one polished view.
 - Jon dictates by voice. Odd word? Say what I think it meant, check.
@@ -15,7 +15,7 @@
 ## README build docs (mine)
 - Build Log (append-only, numbered; corrections are new entries; keep the last 5, move older to `BUILD_LOG_ARCHIVE.md`, search it only when needed), Build Queue (full specs, "Not yet authorized"), Build Planner (ideas). Reference data is in `SAVED_DATA_ARCHIVE.md`, read only when needed.
 - Flow: idea > Planner > design > Queue > "go ahead" > build > verify > Log > clear Queue > commit + push.
-- Log entry (short): title, one line of files/functions, "Worked? Yes, 0 JS errors.", "needs a real-device check" line. Detail lives in git history. When adding a 6th entry, move the oldest to the archive.
+- Log entry (short): title, one line of files/functions, "Worked? Yes, 0 JS errors." Detail lives in git history. When adding a 6th entry, move the oldest to the archive.
 - My own spec choices: *(Added by Claude. Change before authorizing if wanted.)*
 
 ## Commits
